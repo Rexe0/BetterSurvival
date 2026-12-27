@@ -137,7 +137,8 @@ public enum ItemType {
         return this == BARBED_HOOK || this == JUMBO_HOOK || this == VIBRANT_BOBBER
                 || this == GOLD_BOBBER || this == DULL_LURE || this == SHINY_LURE
                 || this == LEAD_SINKER || this == STEEL_SINKER
-                || this == CALMING_BOBBER || this == BATTLE_BOBBER;
+                || this == CALMING_BOBBER || this == BATTLE_BOBBER
+                || this == FISH_FRYER;
     }
 
     public boolean canUseBait() {
