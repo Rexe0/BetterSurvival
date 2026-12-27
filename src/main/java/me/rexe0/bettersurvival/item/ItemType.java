@@ -80,6 +80,7 @@ public enum ItemType {
     SHINY_LURE(new ShinyLure()),
     LEAD_SINKER(new LeadSinker()),
     STEEL_SINKER(new SteelSinker()),
+    FISH_FRYER(new FishFryer()),
     BAIT(new Bait()),
     MAGNET(new Magnet()),
     PREMIUM_BAIT(new PremiumBait()),

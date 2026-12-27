@@ -5,6 +5,7 @@ import me.rexe0.bettersurvival.item.fishing.Fish;
 import me.rexe0.bettersurvival.item.fishing.FishCodex;
 import me.rexe0.bettersurvival.util.RandomUtil;
 import org.bukkit.ChatColor;
+import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.FishHook;
 import org.bukkit.entity.Item;
@@ -253,6 +254,14 @@ public class FishingMinigame {
 
     private void win() {
         for (ItemStack drop : items) {
+
+            if (tackle == ItemType.FISH_FRYER && (fishType.getName().startsWith(ChatColor.GREEN+"") || fishType.getName().startsWith(ChatColor.BLUE+""))) {
+                switch (drop.getType()) {
+                    case COD -> drop = new ItemStack(Material.COOKED_COD);
+                    case SALMON -> drop = new ItemStack(Material.COOKED_SALMON);
+                    case KELP -> drop = new ItemStack(Material.DRIED_KELP);
+                }
+            }
             Item item = hook.getWorld().dropItem(hook.getLocation(), drop);
             double d0 = player.getEyeLocation().getX() - hook.getLocation().getX();
             double d1 = player.getEyeLocation().getY() - hook.getLocation().getY();

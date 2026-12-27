@@ -271,7 +271,16 @@ public class CatchListener implements Listener {
             e.setCancelled(true);
             return;
         }
-        item.setItemStack(fish.getItem());
+        ItemStack itemstack = fish.getItem();
+        if (tackle == ItemType.FISH_FRYER && (fishType.getName().startsWith(ChatColor.GREEN+"") || fishType.getName().startsWith(ChatColor.BLUE+""))) {
+            switch (itemstack.getType()) {
+                case COD -> itemstack = new ItemStack(Material.COOKED_COD);
+                case SALMON -> itemstack = new ItemStack(Material.COOKED_SALMON);
+                case KELP -> itemstack = new ItemStack(Material.DRIED_KELP);
+            }
+        }
+
+        item.setItemStack(itemstack);
         item.setHealth(50);
         ((FishCodex)ItemType.FISH_CODEX.getItem()).onCatch(player, fishType);
         applyGlow(item);
