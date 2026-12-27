@@ -18,7 +18,7 @@ import java.util.List;
 
 public class FishFryer extends Item {
     public FishFryer() {
-        super(Material.FLINT, ChatColor.BLUE+"Fish Fryer", "FISH_FRYER");
+        super(Material.FLINT, ChatColor.GREEN+"Fish Fryer", "FISH_FRYER");
     }
 
     @Override
