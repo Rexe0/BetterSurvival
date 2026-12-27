@@ -8,9 +8,7 @@ import me.rexe0.bettersurvival.item.arrows.AmethystArrow;
 import me.rexe0.bettersurvival.item.arrows.ExplosiveArrow;
 import me.rexe0.bettersurvival.item.arrows.SonicArrow;
 import me.rexe0.bettersurvival.item.arrows.ToxicArrow;
-import me.rexe0.bettersurvival.item.basketball.AirJordans;
-import me.rexe0.bettersurvival.item.basketball.Basketball;
-import me.rexe0.bettersurvival.item.basketball.BasketballHoop;
+import me.rexe0.bettersurvival.item.basketball.*;
 import me.rexe0.bettersurvival.item.drugs.*;
 import me.rexe0.bettersurvival.item.farming.Ambrosia;
 import me.rexe0.bettersurvival.item.farming.FarmerBoots;
@@ -64,6 +62,9 @@ public enum ItemType {
     BASKETBALL(new Basketball()),
     BASKETBALL_HOOP(new BasketballHoop()),
     AIR_JORDANS(new AirJordans()),
+    SHAQ_SHOES(new ShaqShoes()),
+    GOAT_GLIDERS(new GoatGliders()),
+    CURRY_KICKS(new CurryKicks()),
 
     FISH_CODEX(new FishCodex()),
     PLATINUM_ORE(new PlatinumOre()),

@@ -14,6 +14,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.player.PlayerInputEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -32,11 +33,15 @@ public class BasketballListener implements Listener {
     }
 
     private final Map<UUID, Integer> jumpCharge = new HashMap<>();
+    private final Map<UUID, Long> lastDribbleTime = new HashMap<>();
     private final Map<UUID, Integer> dribbleCooldown = new HashMap<>();
     private final Map<UUID, List<Location>> previousLocations = new HashMap<>();
 
     public void setDribbleCooldown(Player player, int cd) {
         dribbleCooldown.put(player.getUniqueId(), cd);
+    }
+    public void onDribble(Player player) {
+        lastDribbleTime.put(player.getUniqueId(), System.currentTimeMillis());
     }
 
     public Vector getPlayerVelocity(Player player) {
@@ -110,13 +115,36 @@ public class BasketballListener implements Listener {
         Player player = e.getPlayer();
         jumpCharge.remove(player.getUniqueId());
         previousLocations.remove(player.getUniqueId());
+        lastDribbleTime.remove(player.getUniqueId());
         BasketballEntity basketball = getBasketball(player);
         if (basketball != null)
             basketball.remove();
     }
+    @EventHandler
+    public void onSneak(PlayerInputEvent e) {
+        if (e.getInput().isSneak())
+            onSneak(e.getPlayer());
+    }
 
+    private void onSneak(Player player) {
+        if (lastDribbleTime.getOrDefault(player.getUniqueId(), 0L) < System.currentTimeMillis()-1000) return;
+        if (getBasketball(player) != null) return;
+        if (ItemDataUtil.getItemType(player.getEquipment().getBoots()) != ItemType.CURRY_KICKS) return;
+        lastDribbleTime.put(player.getUniqueId(), 0L);
+
+        player.getWorld().playSound(player.getLocation(), Sound.ENTITY_IRON_GOLEM_HURT, 1, 1);
+
+        for (Player p : player.getWorld().getPlayers()) {
+            if (p.equals(player)) continue;
+            if (p.getLocation().distanceSquared(player.getLocation()) > 2) continue;
+            Vector v = p.getVelocity();
+            v.add(p.getLocation().subtract(player.getLocation()).toVector().normalize().setY(0.5));
+            p.setVelocity(v);
+        }
+
+    }
     private void onLeftClick(Player player) {
-        // We call player.swingMainHand() from throwing, this prevents any funny business from happening
+        // We call player.swingMainHand() before throwing, this prevents any funny business from happening
         BasketballEntity ball = getBasketball(player);
         if (ball != null && !ball.canLeftClick()) return;
 

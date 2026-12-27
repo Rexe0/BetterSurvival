@@ -3,8 +3,10 @@ package me.rexe0.bettersurvival.basketball;
 import com.google.common.primitives.Doubles;
 import com.jeff_media.customblockdata.CustomBlockData;
 import me.rexe0.bettersurvival.BetterSurvival;
+import me.rexe0.bettersurvival.item.ItemType;
 import me.rexe0.bettersurvival.item.basketball.Basketball;
 import me.rexe0.bettersurvival.item.basketball.BasketballHoop;
+import me.rexe0.bettersurvival.util.ItemDataUtil;
 import me.rexe0.bettersurvival.util.RandomUtil;
 import me.rexe0.bettersurvival.util.SkullUtil;
 import org.bukkit.*;
@@ -90,7 +92,8 @@ public class BasketballEntity {
         if (!player.getEquipment().getItemInMainHand().getType().isAir()) return;
         if (isDribbling && player.equals(owner)) return;
 
-        double distance = player.getEyeLocation().distance(location);
+        double distance = Math.min(player.getLocation().distance(location), player.getEyeLocation().distance(location));
+
 
         // Grab ball
         if (distance <= (velocity.lengthSquared() == 0 ? 3 : 2)) {
@@ -151,6 +154,8 @@ public class BasketballEntity {
         i++;
     }
     public void score() {
+        if (ItemDataUtil.getItemType(owner.getEquipment().getBoots()) == ItemType.GOAT_GLIDERS)
+            playSound(Sound.ENTITY_GOAT_AMBIENT, 2, 0);
         playSound(Sound.ENTITY_PLAYER_LEVELUP, 2, 0);
 
         Firework firework = (Firework) location.getWorld().spawnEntity(location.clone().add(0, 1, 0), EntityType.FIREWORK_ROCKET);
@@ -359,12 +364,13 @@ public class BasketballEntity {
         isDribbling = true;
 
         basketballs.add(this);
+        BasketballListener.getInstance().onDribble(owner);
     }
     public void throwBall() {
         Vector dir = owner.getLocation().getDirection();
         dir.normalize().multiply(0.7);
 
-        this.location = owner.getLocation().add(0, 1.4, 0).add(dir);
+        this.location = owner.getEyeLocation().subtract(0, 0.22, 0).add(dir);
         location.setPitch(-90);
         location.setYaw(0);
 
