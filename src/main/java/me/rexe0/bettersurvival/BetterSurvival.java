@@ -44,10 +44,7 @@ import org.bukkit.inventory.Recipe;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 
-import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Files;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
@@ -228,34 +225,23 @@ public final class BetterSurvival extends JavaPlugin {
     }
 
     public void generateStructuresFiles() {
-        final String path = "structures";
+        final String prefix = "structures/";
+        int copied = 0;
 
-        File dir = new File(getDataFolder(), path);
-        if (!dir.exists())
-            dir.mkdirs();
+        try (JarFile jar = new JarFile(getFile())) {
+            final Enumeration<JarEntry> entries = jar.entries();
+            while (entries.hasMoreElements()) {
+                final JarEntry entry = entries.nextElement();
+                final String name = entry.getName();
+                if (entry.isDirectory() || !name.startsWith(prefix)) continue;
 
-
-        final File jarFile = new File(getClass().getProtectionDomain().getCodeSource().getLocation().getPath());
-
-        // Source: https://stackoverflow.com/questions/11012819/how-can-i-access-a-folder-inside-of-a-resource-folder-from-inside-my-jar-file/20073154#20073154
-        if(jarFile.isFile()) {  // Run with JAR file
-            try (JarFile jar = new JarFile(jarFile)) {
-                final Enumeration<JarEntry> entries = jar.entries(); //gives ALL entries in jar
-                while (entries.hasMoreElements()) {
-                    final String name = entries.nextElement().getName();
-                    if (!name.startsWith(path + "/") || name.equals(path+"/")) continue; //filter according to the path
-
-                    File file = new File(getDataFolder(), name);
-                    if (file.exists()) file.delete();
-                    try (InputStream in = getResource(name)) {
-                        Files.copy(in, file.toPath());
-                    }
-                }
-            } catch (IOException e) {
-                e.printStackTrace();
+                saveResource(name, true);
+                copied++;
             }
+        } catch (IOException e) {
+            e.printStackTrace();
         }
 
-
+        getLogger().info("Copied " + copied + " structure files");
     }
 }
