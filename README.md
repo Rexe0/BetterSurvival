@@ -143,7 +143,7 @@ This is a plugin that contains several features that I think would improve the c
 - Magnet bait can be obtain my surrounding a copper ingot with iron nuggets and it increases the chance to catch treasure
 - Premium bait can be crafted with 1 golden carrot and 1 baked potato. Using it will reduce the time it takes to catch a fish by 75%.
 - There are 8 types of tackle that can be obtained from Desert Temples, Shipwrecks, Underwater Ruins, Mineshaft chests, Bastions and Fisherman Villagers
-- There are 2 types of tackle that can be crafted (Dull and Shiny Lures)
+- There are 3 types of tackle that can be crafted (Dull and Shiny Lure, and Fish Fryer)
 - Rain increases the rate at which fish can be caught
 - Different types of fish can now be caught depending on the season, time of day and biome
 - Rarer fish are typically heavier and must be caught through a minigame where you keep the fish inside the green area
@@ -172,6 +172,9 @@ This is a plugin that contains several features that I think would improve the c
 - Added Basketball as an optional player created mini-game
 - Players can craft a Basketball using 8 Leather, a hoop using 3 Copper Ingots and 4 String, and Air Jordans using 4 Leather and 2 Wind Charges
 - Air Jordans let you perform a super jump by holding sneak to charge, and then letting go
+- Shaq Shoes can be crafted using 4 leather and 2 Cooked Beef, increasing player size and base jump height
+- Goat Gliders can be crafted using 4 leather and 2 packed ice, increasing movement speed, jump height and knockback resistance
+- Curry Kicks can be crafted using 4 leather and 2 slimeballs, allowing you to repel nearby players when crouching after dribbling
 - Left Clicking with a Basketball in hand dribbles it. You cannot jump while dribbling or you will fail the dribble
 - Right Clicking with a Basketball in hand throws it. Right clicking the top of a hoop will cause you to dunk.
 - Left clicking a Basketball while its in the world will cause you to pick it up, if you're close enough, or hit it away, if you're too far to pick it up
