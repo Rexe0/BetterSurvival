@@ -62,7 +62,17 @@ public class WitherChanges implements Listener {
         if (EntityDataUtil.getIntegerValue(wither, "buffedWither") == 0) return;
 
         playWitherSound(wither, Sound.ENTITY_WITHER_DEATH, 4);
-        wither.getWorld().dropItemNaturally(wither.getLocation(), new WitherRing().getItem());
+        for (Player p : wither.getWorld().getPlayers()) {
+            Item item = wither.getWorld().dropItemNaturally(wither.getLocation(), new WitherRing().getItem());
+            item.setHealth(Integer.MAX_VALUE);
+            item.setOwner(p.getUniqueId());
+            item.addScoreboardTag("noItemMerge");
+        }
+    }
+    @EventHandler
+    public void onItemMerge(ItemMergeEvent e) {
+        if (!e.getEntity().getScoreboardTags().contains("noItemMerge")) return;
+        e.setCancelled(true);
     }
 
     @EventHandler
@@ -369,6 +379,10 @@ public class WitherChanges implements Listener {
             wither.setAI(false);
             wither.getAttribute(Attribute.ARMOR_TOUGHNESS).setBaseValue(20);
             wither.getAttribute(Attribute.ARMOR).setBaseValue(20);
+            for (Player p : wither.getWorld().getPlayers()) {
+                if (p.getLocation().distanceSquared(wither.getLocation()) > 100*100) continue;
+                p.sendMessage(ChatColor.RED+"The Primeval Wither has become enraged and is emitting a lethal shockwave. Deal damage to stun it.");
+            }
         }
 
         private void shockwaveAnimation(Location location, int radius) {

@@ -31,8 +31,8 @@ public class WitherRing extends Item {
     public ItemStack getItem() {
         ItemStack item = super.getItem();
         ItemMeta meta = item.getItemMeta();
-        meta.addAttributeModifier(Attribute.BLOCK_INTERACTION_RANGE, new AttributeModifier(new NamespacedKey(BetterSurvival.getInstance(), "wither_ring"), 1.5, AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.OFFHAND));
-        meta.addAttributeModifier(Attribute.ENTITY_INTERACTION_RANGE, new AttributeModifier(new NamespacedKey(BetterSurvival.getInstance(), "wither_ring"), 1.5, AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.OFFHAND));
+        meta.addAttributeModifier(Attribute.BLOCK_INTERACTION_RANGE, new AttributeModifier(new NamespacedKey(BetterSurvival.getInstance(), "wither_ring"), 2, AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.OFFHAND));
+        meta.addAttributeModifier(Attribute.ENTITY_INTERACTION_RANGE, new AttributeModifier(new NamespacedKey(BetterSurvival.getInstance(), "wither_ring"), 2, AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.OFFHAND));
 
         meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
         meta.addEnchant(Enchantment.PROTECTION, 1, true);
