@@ -37,12 +37,15 @@ import me.rexe0.bettersurvival.worldgen.DeepOceanGenerator;
 import me.rexe0.bettersurvival.worldgen.WorldGeneration;
 import me.rexe0.bettersurvival.worldgen.structures.StructureOrderManager;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.inventory.Recipe;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scoreboard.Scoreboard;
+import org.bukkit.scoreboard.Team;
 
 import java.io.IOException;
 import java.util.Enumeration;
@@ -141,6 +144,7 @@ public final class BetterSurvival extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new NetheriteRodListener(), this);
         getServer().getPluginManager().registerEvents(new JewelListener(), this);
         getServer().getPluginManager().registerEvents(new AnvilChanges(), this);
+        getServer().getPluginManager().registerEvents(new HappyGhastChanges(), this);
         getServer().getPluginManager().registerEvents(BasketballListener.getInstance(), this);
 
         CustomBlockData.registerListener(this);
@@ -155,7 +159,17 @@ public final class BetterSurvival extends JavaPlugin {
             if (recipe != null) recipes.put(new NamespacedKey(this, type.getItem().getID()), recipe);
 
         }
+        Bukkit.getScheduler().runTask(this, () -> {
+            Scoreboard board = Bukkit.getScoreboardManager().getMainScoreboard();
+            for (ChatColor color : ChatColor.values()) {
+                if (!color.isColor()) continue;
+                if (board.getTeam(color.name()) == null)
+                    board.registerNewTeam(color.name());
 
+                Team team = board.getTeam(color.name());
+                team.setColor(color);
+            }
+        });
         recipes.values().forEach(r -> getServer().addRecipe(r));
 
         WolfChange.startRunnable();

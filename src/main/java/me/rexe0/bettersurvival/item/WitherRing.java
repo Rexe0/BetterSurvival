@@ -25,6 +25,9 @@ public class WitherRing extends Item {
         List<String> lore = new ArrayList<>();
         lore.add(ChatColor.GRAY+"A powerful ring forged by the");
         lore.add(ChatColor.GRAY+"Primeval Wither.");
+        lore.add(" ");
+        lore.add(ChatColor.GRAY+"Grants extra reach while");
+        lore.add(ChatColor.GRAY+"held in your offhand.");
         return lore;
     }
     @Override
