@@ -14,7 +14,7 @@ public class AlcoholListener implements Listener {
         double alcoholContent = getAlcoholContent(player);
         alcoholContent += concentration;
 
-        int duration = 200+((int) alcoholContent);
+        int duration = 2400+((int) alcoholContent);
         // Alcohol poisoning
         if (alcoholContent >= 300) {
             player.addPotionEffect(new PotionEffect(PotionEffectType.NAUSEA, duration, 0, true, false));
