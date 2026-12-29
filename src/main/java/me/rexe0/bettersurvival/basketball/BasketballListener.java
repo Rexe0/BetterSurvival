@@ -136,7 +136,7 @@ public class BasketballListener implements Listener {
 
         for (Player p : player.getWorld().getPlayers()) {
             if (p.equals(player)) continue;
-            if (p.getLocation().distanceSquared(player.getLocation()) > 2) continue;
+            if (p.getLocation().distanceSquared(player.getLocation()) > 4) continue;
             Vector v = p.getVelocity();
             v.add(p.getLocation().subtract(player.getLocation()).toVector().normalize().setY(0.5));
             p.setVelocity(v);
