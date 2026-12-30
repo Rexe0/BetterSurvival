@@ -100,7 +100,7 @@ public class TreasureDrop {
             }
             case THE_END -> {
                 drops.add(new TreasureDrop(new ItemStack(Material.ENDER_PEARL), 3, 9, 13));
-                drops.add(new TreasureDrop(new ItemStack(Material.FIREWORK_ROCKET), 4, 12, 12));
+                drops.add(new TreasureDrop(new ItemStack(Material.FIREWORK_ROCKET), 2, 4, 12));
                 drops.add(new TreasureDrop(new ItemStack(Material.DIAMOND), 1, 1, 9));
                 drops.add(new TreasureDrop(new ItemStack(ItemType.IRIDIUM_CHUNK.getItem().getItem()), 1, 1, 5));
                 drops.add(new TreasureDrop(getSlowFallPotion(), 1, 1, 4));
@@ -121,16 +121,16 @@ public class TreasureDrop {
                 for (TreasureDrop drop : drops)
                     drop.weight += level - 1;
                 if (level >= 2) {
-                    drops.add(new TreasureDrop(getBrokenElytra(), 1, 1, 1));
-                }
-
-                if (level >= 3) {
-                    // Make the Black Diamond rarer
+                    // Make the Black Diamond and Elytra rarer
                     for (TreasureDrop drop : drops)
                         drop.weight *= 2;
+                    drops.add(new TreasureDrop(getBrokenElytra(), 1, 1, 1));
 
-                    drops.add(new TreasureDrop(new BlackDiamond().getItem(), 1, 1, 1));
+                    if (level >= 3) {
+                        drops.add(new TreasureDrop(new BlackDiamond().getItem(), 1, 1, 1));
+                    }
                 }
+
             }
             default -> {
                 drops.add(new TreasureDrop(ItemType.BAIT.getItem().getItem(), 3, 7, 14));
