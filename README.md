@@ -113,6 +113,7 @@ This is a plugin that contains several features that I think would improve the c
 **Mobs:**
 - Mobs now have a 25% chance to critically strike a player in a random part of their body. If the player does not have armor in that part, they will take 1.5x the damage
 - If the player does have armor to protect from the critical strike, the armor will take extra damage to its durability
+- Happy Ghasts fly 2x faster
 - After a player has made netherite gear for the first time, buffed piglins will begin to naturally spawn in the overworld around them
 - Phantoms will no longer naturally drop phantom membranes
 - After a player enters the end, phantoms that naturally spawn around them will be slightly bigger and can drop phantom membranes (to repair elytra with)
@@ -126,10 +127,13 @@ This is a plugin that contains several features that I think would improve the c
 - The Ender Dragon can drop 2-4 dragon scales on death
 - Spawning a Wither while any nearby player is inflicted with Bad Omen will instead spawn a Primeval Wither
 - The Primeval Wither has far more health than a regular wither and shoots more wither skulls as its health gets slower.
+- It has two 'modes':
+    - Protected - Less aggressive but takes far less damage. Repels players flying with an elytra
+    - Vulnerable - Much more aggressive for a period of time after its mini wither has been killed but takes substantially more damage
 - It also has a few phases
     - It will summon Wither Skeletons at 80% and 40% health
     - It will start an escalating explosion attack at 60% health that slowly expands over time. After some time, or after it is damaged enough, the attack will end.
-    - At 20% health, it will shoot a barrage of wither skulls for a few seconds
+    - At 100% and 20% health, it will shoot a barrage of wither skulls for a few seconds
 - Killing a Primeval Wither will drop a Wither Ring which grants extra reach to the player when held in the offhand
 
 **Fishing:**
@@ -153,10 +157,15 @@ This is a plugin that contains several features that I think would improve the c
 - Treasure has a small chance to yield Lost Fisherman's Knowledge which when used grants the recipes for all relevant fishing items
 - Wandering Trader can now sell Fish Codex which displays all fish that exist and how many they have caught alongside other information
 - Fisherman Villagers now sell Rain Callers which can be used to forcibly summon rain or snow the next day
+- Added Chum Buckets which can be made by surrounding a bucket with 8 Fertilizer of the same tier. Chum buckets can be dumped into a fishable liquid to enhance the area with faster catch times, with higher tier chum buckets improving the effect
 - Players can now craft lava fishing rods: Obsidian, Tungsten and Netherite (Obsidian Rod uses 3 obsidian, Tungsten Rod uses 3 Tungsten Crystals, each made from 8 Tungsten Clumps and 1 Magma Cream, Netherite Rod is made from upgrading the Tungsten Rod using Netherite)
 - Lava rods can fish in lava and in the Nether, yielding new fish
 - Fishing in the Nether gives treasure from a new loot pool, has a more difficult minigame and has a chance to fish up hostile enemies
 - If it rains or snows in the overworld, it will rain lava in the Nether making fishing faster and also allowing the player to catch new fish types
+- Players can now craft void fishing rods: Endstone, Iridium and Dragon (Endstone Rod uses 3 endstone, Iridium Rod uses 3 Iridium Shards, each made by smelting Iridium chunks. Dragon Rod is made from upgrading the Iridium Rod using the Spire armor trim + 1 Dragon Scale at a smithing table)
+- Void rods can fish in the void of The End, yielding new fish and a new treasure loot pool, alongside a modified minigame
+- If it rains or snows in the overworld, it will rain void in The End, making fishing faster and also allowing the player to catch new fish types
+- Catching every fish type in the game will upgrade your Fishing Rig, allowing you to use 2 unique Tackle instead of just one
 
 **Golf:**
 - Added Golf as an optional player created mini-game
@@ -207,7 +216,7 @@ This is a plugin that contains several features that I think would improve the c
 - This snow will gradually melt in Spring and Summer
 - Windy days can occur in the Spring and Autumn where petals/leaves fall from the sky (Purely visual)
 - A Weather Radio can be bought from an Expert Cartographer Villager which will display the Date, Season and tomorrow's weather forecast
-- A Weather Beacon can be made using a Nether Star, 4 Dragon Scales and 4 Redstone Blocks which can clear the weather on right click
+- A Weather Beacon can be made using a Nether Star, 4 Dragon Scales and 4 Redstone Blocks which can change the weather to either Clear or Rain/Snow (depending on the season)
 - The Winter Solstice will happen in the middle of winter where the night will be longer but special glow squids will surface the ocean
 - These glow squids drop different colored ink sacs which can be used in an anvil when renaming items to change the item name's color
 
