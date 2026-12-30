@@ -6,6 +6,7 @@ import me.rexe0.bettersurvival.item.ItemType;
 import me.rexe0.bettersurvival.util.ItemDataUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BrushableBlock;
 import org.bukkit.entity.Player;
@@ -44,7 +45,7 @@ public class TreasureSand extends Item {
         }
 
         BrushableBlock state = (BrushableBlock) block.getState();
-        state.setItem(TreasureDrop.getTreasureItem(player, type, false));
+        state.setItem(TreasureDrop.getTreasureItem(player, type, World.Environment.NORMAL));
         state.update();
         return false;
     }

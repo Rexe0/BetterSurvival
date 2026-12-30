@@ -4,6 +4,7 @@ import me.rexe0.bettersurvival.BetterSurvival;
 import me.rexe0.bettersurvival.item.basketball.BasketballHoop;
 import me.rexe0.bettersurvival.item.fishing.FishCodex;
 import me.rexe0.bettersurvival.item.fishing.TreasurePot;
+import me.rexe0.bettersurvival.item.fishing.TreasureVase;
 import me.rexe0.bettersurvival.item.golf.GolfCup;
 import me.rexe0.bettersurvival.util.EntityDataUtil;
 import me.rexe0.bettersurvival.util.ItemDataUtil;
@@ -50,6 +51,8 @@ public class ItemListener implements Listener {
 
         TreasurePot treasurePot = (TreasurePot) ItemType.TREASURE_POT.getItem();
         treasurePot.onBlockBreak(e);
+        TreasureVase treasureVase = (TreasureVase) ItemType.TREASURE_VASE.getItem();
+        treasureVase.onBlockBreak(e);
     }
 
     @EventHandler

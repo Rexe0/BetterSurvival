@@ -145,6 +145,7 @@ public final class BetterSurvival extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new JewelListener(), this);
         getServer().getPluginManager().registerEvents(new AnvilChanges(), this);
         getServer().getPluginManager().registerEvents(new HappyGhastChanges(), this);
+        getServer().getPluginManager().registerEvents(new DiamondListener(), this);
         getServer().getPluginManager().registerEvents(BasketballListener.getInstance(), this);
 
         CustomBlockData.registerListener(this);

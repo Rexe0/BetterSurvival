@@ -93,6 +93,7 @@ public class Fish extends Item {
         OBSIDIFISH(Material.SALMON,ChatColor.BLUE+"Obsidifish", BiomeGroup.CAVERNS, Time.ANY, 5, 14, 30),
         DIAMOND_COD(Material.COD,ChatColor.DARK_PURPLE+"Diamond Cod", BiomeGroup.CAVERNS, new Season[]{Season.SUMMER, Season.AUTUMN, Season.WINTER}, Time.ANY, 13, 20, 10),
 
+
         FIREFISH(Material.COD,ChatColor.GREEN+"Firefish", BiomeGroup.LAVA, Time.ANY, 4, 8, 50),
         FLAREFISH(Material.COD,ChatColor.BLUE+"Flarefish", BiomeGroup.LAVA, Time.ANY, 6, 12, 20),
 
@@ -126,9 +127,23 @@ public class Fish extends Item {
         BLACKSTONE_PIRANHA(Material.COD,ChatColor.BLUE+"Blackstone Piranha", BiomeGroup.BASALT_DELTAS, Time.LAVA_RAIN, 10, 20, 30),
         DAGGERTOOTH(Material.SALMON,ChatColor.DARK_PURPLE+"Daggertooth", BiomeGroup.BASALT_DELTAS, Time.ANY, 10, 17, 10),
 
+
+        BLACK_COD(Material.COD,ChatColor.GREEN+"Black Cod", BiomeGroup.THE_END, Time.ANY, 4, 8, 50),
+
+        PORTAL_FISH(Material.SALMON,ChatColor.GREEN+"Portal Fish", BiomeGroup.DRAGON_ISLAND, Time.ANY, 4, 10, 50),
+        CORNEA(Material.COD,ChatColor.BLUE+"Cornea", BiomeGroup.DRAGON_ISLAND, Time.ANY, 10, 14, 25),
+        VOIDFIN(Material.COD,ChatColor.BLUE+"Voidfin", BiomeGroup.DRAGON_ISLAND, Time.VOID_RAIN, 9, 15, 30),
+        WORLD_ENDER(Material.PUFFERFISH,ChatColor.DARK_PURPLE+"World Ender", BiomeGroup.DRAGON_ISLAND, Time.ANY, 16, 22, 10),
+
+        LEVITATING_LARDFISH(Material.COD,ChatColor.GREEN+"Levitating Lardfish", BiomeGroup.OUTER_ISLANDS, Time.ANY, 7, 8, 50),
+        WINGED_EEL(Material.KELP,ChatColor.GREEN+"Winged Eel", BiomeGroup.OUTER_ISLANDS, Time.ANY, 3, 6, 50),
+        PURPUR_TROUT(Material.SALMON,ChatColor.BLUE+"Purpur Trout", BiomeGroup.OUTER_ISLANDS, Time.ANY, 11, 13, 25),
+        SHULKER_SHELL_CRAB(Material.SHULKER_SHELL,ChatColor.DARK_PURPLE+"Shulker Shell Crab", BiomeGroup.OUTER_ISLANDS, Time.VOID_RAIN, 20, 27, 15),
+
         GIANT_TUNA(Material.COD, ChatColor.GOLD+"Giant Tuna", BiomeGroup.ANY_OCEAN, new Season[]{Season.SPRING, Season.SUMMER}, Time.DAY, 50, 60, 1),
         GOLDEN_CARP(Material.COD, ChatColor.GOLD+"Golden Carp", BiomeGroup.ANY_OCEAN, new Season[]{Season.SPRING, Season.AUTUMN}, Time.DAWN, 37, 44, 1),
         WITHER_SHARK(Material.TROPICAL_FISH,ChatColor.GOLD+"Wither Shark", BiomeGroup.THE_NETHER, Time.LAVA_RAIN, 36, 45, 1),
+        DRAGON_SHARK(Material.COD,ChatColor.GOLD+"Dragon Shark", BiomeGroup.DRAGON_ISLAND, Time.VOID_RAIN, 50, 80, 1),
         ILLUMINATED_GLOOMFISH(Material.COD, ChatColor.GOLD+"Illuminated Gloomfish", BiomeGroup.ANY_OCEAN, new Season[]{Season.WINTER}, Time.WINTER_SOLSTICE_NIGHT, 40, 50, 2),
         MONSTER_SALMON(Material.SALMON, ChatColor.GOLD+"Monster Salmon", BiomeGroup.RIVER, new Season[]{Season.AUTUMN}, Time.SALMON_RUN, 35, 52, 3);
 

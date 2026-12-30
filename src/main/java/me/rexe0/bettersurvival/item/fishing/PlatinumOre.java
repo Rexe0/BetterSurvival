@@ -1,5 +1,6 @@
-package me.rexe0.bettersurvival.item;
+package me.rexe0.bettersurvival.item.fishing;
 
+import me.rexe0.bettersurvival.item.Item;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
@@ -7,9 +8,21 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class PlatinumOre extends Item {
     public PlatinumOre() {
         super(Material.RAW_IRON, ChatColor.GREEN+"Platinum Ore", "PLATINUM_ORE");
+    }
+
+    @Override
+    public List<String> getLore() {
+        List<String> lore = new ArrayList<>();
+        lore.add(ChatColor.GRAY+"A chunk of raw platinum");
+        lore.add(ChatColor.GRAY+"that can be smelted down");
+        lore.add(ChatColor.GRAY+"into a more pure form.");
+        return lore;
     }
 
     @Override

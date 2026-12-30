@@ -6,6 +6,7 @@ import me.rexe0.bettersurvival.item.ItemType;
 import me.rexe0.bettersurvival.util.ItemDataUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.DecoratedPot;
 import org.bukkit.entity.Player;
@@ -49,7 +50,7 @@ public class TreasurePot extends Item {
         block.setBlockData(data);
 
         DecoratedPot state = (DecoratedPot) block.getState();
-        state.getInventory().setItem(TreasureDrop.getTreasureItem(player, type, true));
+        state.getInventory().setItem(TreasureDrop.getTreasureItem(player, type, World.Environment.NETHER));
         return false;
     }
 

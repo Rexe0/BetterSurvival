@@ -24,6 +24,11 @@ public enum BiomeGroup {
     BASALT_DELTAS(net.md_5.bungee.api.ChatColor.of(new Color(181, 165, 183))+"Basalt Deltas", new Biome[]{Biome.BASALT_DELTAS}, PotionEffectType.FIRE_RESISTANCE, 20),
     THE_NETHER(net.md_5.bungee.api.ChatColor.of(new Color(191, 32, 17))+"The Nether", new Biome[]{Biome.NETHER_WASTES, Biome.SOUL_SAND_VALLEY, Biome.CRIMSON_FOREST, Biome.WARPED_FOREST, Biome.BASALT_DELTAS}, PotionEffectType.FIRE_RESISTANCE, 20),
 
+    DRAGON_ISLAND(net.md_5.bungee.api.ChatColor.of(new Color(180, 52, 235))+"Dragon Island", new Biome[]{Biome.THE_END}, PotionEffectType.LEVITATION, 20),
+    OUTER_ISLANDS(net.md_5.bungee.api.ChatColor.of(new Color(209, 161, 255))+"Outer Islands", new Biome[]{Biome.END_BARRENS, Biome.END_HIGHLANDS, Biome.END_MIDLANDS}, PotionEffectType.LEVITATION, 20),
+    THE_END(ChatColor.LIGHT_PURPLE+"The End", new Biome[]{Biome.THE_END, Biome.END_BARRENS, Biome.END_HIGHLANDS, Biome.END_MIDLANDS}, PotionEffectType.LEVITATION, 20),
+
+
     ANY_OCEAN(ChatColor.BLUE+"Any Ocean", new Biome[]{Biome.OCEAN, Biome.DEEP_OCEAN, Biome.COLD_OCEAN, Biome.DEEP_COLD_OCEAN,
             Biome.WARM_OCEAN, Biome.LUKEWARM_OCEAN, Biome.DEEP_LUKEWARM_OCEAN,
             Biome.FROZEN_OCEAN, Biome.DEEP_FROZEN_OCEAN}, PotionEffectType.HEALTH_BOOST, 45);

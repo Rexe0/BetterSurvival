@@ -12,6 +12,7 @@ public enum Time {
     NIGHT(net.md_5.bungee.api.ChatColor.of(new Color(0, 46, 196))+"Night"),
 
     LAVA_RAIN(ChatColor.GOLD+"Lava Rain"),
+    VOID_RAIN(ChatColor.LIGHT_PURPLE+"Void Rain"),
 
     WINTER_SOLSTICE_NIGHT(Holiday.WINTER_SOLSTICE.getColor()+"Winter Solstice Night"),
     SALMON_RUN(Holiday.SALMON_RUN.getColor()+"Salmon Run");
@@ -36,7 +37,7 @@ public enum Time {
             case NIGHT -> ticks >= 14000 && ticks < 23000;
             case WINTER_SOLSTICE_NIGHT -> Holiday.WINTER_SOLSTICE.isDay(SeasonListener.getDays()) && ticks >= 13000;
             case SALMON_RUN -> Holiday.SALMON_RUN.isDay(SeasonListener.getDays());
-            case LAVA_RAIN -> weather == SeasonListener.Weather.RAIN || weather == SeasonListener.Weather.STORM || weather == SeasonListener.Weather.TEMPEST
+            case LAVA_RAIN,VOID_RAIN -> weather == SeasonListener.Weather.RAIN || weather == SeasonListener.Weather.STORM || weather == SeasonListener.Weather.TEMPEST
                     || weather == SeasonListener.Weather.SNOW || weather == SeasonListener.Weather.BLIZZARD;
         };
     }

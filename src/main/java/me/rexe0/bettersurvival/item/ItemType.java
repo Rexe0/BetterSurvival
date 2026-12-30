@@ -99,11 +99,21 @@ public enum ItemType {
     TUNGSTEN_FISHING_ROD(new TungstenFishingRod()),
     NETHERITE_FISHING_ROD(new NetheriteFishingRod()),
 
+    IRIDIUM_SHARD(new IridiumShard()),
+    IRIDIUM_CHUNK(new IridiumChunk()),
+    ENDSTONE_FISHING_ROD(new EndstoneFishingRod()),
+    IRIDIUM_FISHING_ROD(new IridiumFishingRod()),
+    DRAGON_FISHING_ROD(new DragonFishingRod()),
+
     TREASURE_POT(new TreasurePot(null)),
     TREASURE_BUNDLE(new TreasureBundle(null)),
 
+    TREASURE_VASE(new TreasureVase(null)),
+    TREASURE_BOX(new TreasureBox(null)),
+
     GLEAMING_PEARL(new GleamingPearl()),
     STRIDERS_JEWEL(new StridersJewel()),
+    BLACK_DIAMOND(new BlackDiamond()),
     RAIN_CALLER(new RainCaller()),
     ;
 
@@ -142,14 +152,19 @@ public enum ItemType {
     }
 
     public boolean canUseBait() {
-        return this == COPPER_FISHING_ROD || this == PLATINUM_FISHING_ROD || this == RESONANT_FISHING_ROD || this == OBSIDIAN_FISHING_ROD || this == TUNGSTEN_FISHING_ROD || this == NETHERITE_FISHING_ROD;
+        return this == COPPER_FISHING_ROD || this == PLATINUM_FISHING_ROD || this == RESONANT_FISHING_ROD
+                || this == OBSIDIAN_FISHING_ROD || this == TUNGSTEN_FISHING_ROD || this == NETHERITE_FISHING_ROD
+                || this == ENDSTONE_FISHING_ROD || this == IRIDIUM_FISHING_ROD || this == DRAGON_FISHING_ROD;
     }
     public boolean canUseTackle() {
-        return this == RESONANT_FISHING_ROD || this == PLATINUM_FISHING_ROD || this == TUNGSTEN_FISHING_ROD || this == NETHERITE_FISHING_ROD;
+        return this == RESONANT_FISHING_ROD || this == PLATINUM_FISHING_ROD || this == TUNGSTEN_FISHING_ROD || this == NETHERITE_FISHING_ROD || this == IRIDIUM_FISHING_ROD || this == DRAGON_FISHING_ROD;
     }
 
     public boolean canFishInLava() {
         return this == OBSIDIAN_FISHING_ROD || this == TUNGSTEN_FISHING_ROD || this == NETHERITE_FISHING_ROD;
+    }
+    public boolean canFishInVoid() {
+        return this == ENDSTONE_FISHING_ROD || this == IRIDIUM_FISHING_ROD || this == DRAGON_FISHING_ROD;
     }
     public boolean isArrow() {
         return this == AMETHYST_ARROW || this == EXPLOSIVE_ARROW || this == TOXIC_ARROW || this == SONIC_ARROW;

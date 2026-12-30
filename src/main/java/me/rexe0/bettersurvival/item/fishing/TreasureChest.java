@@ -7,6 +7,7 @@ import me.rexe0.bettersurvival.util.ItemDataUtil;
 import me.rexe0.bettersurvival.util.RandomUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.Chest;
 import org.bukkit.entity.Player;
@@ -51,7 +52,7 @@ public class TreasureChest extends Item {
             int index;
             do index = RandomUtil.getRandom().nextInt(27);
             while (chest.getBlockInventory().getItem(index) != null);
-            chest.getBlockInventory().setItem(index, TreasureDrop.getTreasureItem(player, type, false));
+            chest.getBlockInventory().setItem(index, TreasureDrop.getTreasureItem(player, type, World.Environment.NORMAL));
         }
         return false;
     }

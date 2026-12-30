@@ -8,11 +8,13 @@ public class FishData {
     private Map<Fish.FishType, Integer> map;
     private boolean hasCaughtRareFish;
     private boolean hasCaughtRareNetherFish;
+    private boolean hasCaughtRareVoidFish;
 
-    public FishData(Map<Fish.FishType, Integer> map, boolean hasCaughtRareFish, boolean hasCaughtRareNetherFish) {
+    public FishData(Map<Fish.FishType, Integer> map, boolean hasCaughtRareFish, boolean hasCaughtRareNetherFish, boolean hasCaughtRareVoidFish) {
         this.map = map;
         this.hasCaughtRareFish = hasCaughtRareFish;
         this.hasCaughtRareNetherFish = hasCaughtRareNetherFish;
+        this.hasCaughtRareVoidFish = hasCaughtRareVoidFish;
     }
 
     public boolean hasCaughtRareFish() {
@@ -29,6 +31,14 @@ public class FishData {
 
     public void setHasCaughtRareNetherFish(boolean hasCaughtRareNetherFish) {
         this.hasCaughtRareNetherFish = hasCaughtRareNetherFish;
+    }
+
+    public boolean hasCaughtRareVoidFish() {
+        return hasCaughtRareVoidFish;
+    }
+
+    public void setHasCaughtRareVoidFish(boolean hasCaughtRareVoidFish) {
+        this.hasCaughtRareVoidFish = hasCaughtRareVoidFish;
     }
 
     public void addFish(Fish.FishType type) {

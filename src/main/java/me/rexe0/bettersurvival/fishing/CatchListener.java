@@ -32,11 +32,10 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
-import org.bukkit.scoreboard.Scoreboard;
-import org.bukkit.scoreboard.Team;
 import org.bukkit.util.Vector;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class CatchListener implements Listener {
     public static final Map<UUID, FishingMinigame> minigameMap = new HashMap<>();
@@ -61,14 +60,29 @@ public class CatchListener implements Listener {
 
         FishingHook hook = ((CraftFishHook)e.getHook()).getHandle();
         boolean isLavaFishing = false;
-        if (rodType != null && rodType.canFishInLava()) {
-            hook.remove(Entity.RemovalReason.DISCARDED);
-            hook = new LavaHook(((CraftPlayer)player).getHandle(), hook.level(), 0, 0);
+        boolean isVoidFishing = false;
+        if (rodType != null) {
+            if (rodType.canFishInLava()) {
+                hook.remove(Entity.RemovalReason.DISCARDED);
+                hook = new LavaHook(((CraftPlayer) player).getHandle(), hook.level(), 0, 0);
 
-            Projectile.spawnProjectile(hook, ((CraftWorld)player.getWorld()).getHandle(), CraftItemStack.asNMSCopy(fishingRod));
-            ((CraftPlayer)player).getHandle().fishing = hook;
-            hook.addTag("lavaHook");
-            isLavaFishing = true;
+                Projectile.spawnProjectile(hook, ((CraftWorld) player.getWorld()).getHandle(), CraftItemStack.asNMSCopy(fishingRod));
+                ((CraftPlayer) player).getHandle().fishing = hook;
+                hook.addTag("lavaHook");
+                isLavaFishing = true;
+            }
+            if (rodType.canFishInVoid()) {
+
+                hook.remove(Entity.RemovalReason.DISCARDED);
+                hook = new VoidHook(((CraftPlayer) player).getHandle(), hook.level(), 0, 0);
+
+                Projectile.spawnProjectile(hook, ((CraftWorld) player.getWorld()).getHandle(), CraftItemStack.asNMSCopy(fishingRod));
+                ((CraftPlayer) player).getHandle().fishing = hook;
+                if (player.getWorld().getEnvironment() == World.Environment.THE_END) {
+                    isVoidFishing = true;
+                    hook.addTag("voidHook");
+                }
+            }
         }
         boolean isNether = isLavaFishing && player.getWorld().getEnvironment() == World.Environment.NETHER && player.getLocation().getY() < 128;
         FishHook bukkitHook = (FishHook) hook.getBukkitEntity();
@@ -78,8 +92,9 @@ public class CatchListener implements Listener {
         int max = 600;
         if (rodType != null) {
             min = switch (rodType) {
-                case OBSIDIAN_FISHING_ROD -> 120;
-                case TUNGSTEN_FISHING_ROD -> 110;
+                case ENDSTONE_FISHING_ROD -> 140;
+                case OBSIDIAN_FISHING_ROD,IRIDIUM_FISHING_ROD -> 120;
+                case TUNGSTEN_FISHING_ROD,DRAGON_FISHING_ROD -> 110;
                 case NETHERITE_FISHING_ROD -> 90;
                 case COPPER_FISHING_ROD -> 75;
                 case PLATINUM_FISHING_ROD -> 50;
@@ -88,13 +103,14 @@ public class CatchListener implements Listener {
             };
 
             max = switch (rodType) {
-                case COPPER_FISHING_ROD,TUNGSTEN_FISHING_ROD -> 550;
-                case PLATINUM_FISHING_ROD,NETHERITE_FISHING_ROD -> 500;
+                case COPPER_FISHING_ROD,TUNGSTEN_FISHING_ROD,IRIDIUM_FISHING_ROD -> 550;
+                case PLATINUM_FISHING_ROD,NETHERITE_FISHING_ROD,DRAGON_FISHING_ROD -> 500;
                 case RESONANT_FISHING_ROD -> 400;
                 default -> 600;
             };
 
-            ItemType tackle = null;
+            Set<ItemType> tackle = new HashSet<>();
+            int tackleLimit = player.getScoreboardTags().contains("upgradedFishingRig") ? 2 : 1;
             ItemType bait = null;
 
             // Check for tackle in the player's inventory
@@ -102,10 +118,10 @@ public class CatchListener implements Listener {
                 for (ItemStack itemStack : player.getInventory().getContents()) {
                     ItemType type = ItemDataUtil.getItemType(itemStack);
                     if (type != null && type.isTackle()) {
-                        tackle = type;
+                        tackle.add(type);
                         if (type.isBait()) // If it's a lure, set the bait as the tackle as well
                             bait = type;
-                        break;
+                        if (tackle.size() == tackleLimit) break;
                     }
                 }
 
@@ -130,20 +146,26 @@ public class CatchListener implements Listener {
                 EntityDataUtil.setStringValue(bukkitHook, "baitType", bait.name());
             }
 
-            if (tackle != null) {
-                if (tackle == ItemType.LEAD_SINKER) {
+            if (!tackle.isEmpty()) {
+                if (tackle.contains(ItemType.LEAD_SINKER)) {
                     min += 150;
                     max += 150;
                 }
 
-                EntityDataUtil.setStringValue(bukkitHook, "tackleType", tackle.name());
+                EntityDataUtil.setStringValue(bukkitHook, "tackleType", tackle.stream()
+                        .map(Enum::toString)
+                        .collect(Collectors.joining(",")));
             }
 
 
 
             String actionBar = ChatColor.BLUE+" | ";
             if (bait != null) actionBar = bait.getItem().getName() + actionBar;
-            if (tackle != null) actionBar = actionBar + tackle.getItem().getName();
+            if (!tackle.isEmpty()) {
+                actionBar = actionBar + tackle.stream()
+                        .map(t -> t.getItem().getName())
+                        .collect(Collectors.joining(ChatColor.BLUE+" | "));
+            }
             player.spigot().sendMessage(ChatMessageType.ACTION_BAR, new TextComponent(actionBar));
         }
 
@@ -151,7 +173,8 @@ public class CatchListener implements Listener {
         SeasonListener.Weather weather = SeasonListener.getCurrentWeather();
         if (weather == SeasonListener.Weather.RAIN
                 || weather == SeasonListener.Weather.STORM
-                || weather == SeasonListener.Weather.TEMPEST || (isNether && (weather == SeasonListener.Weather.SNOW || weather == SeasonListener.Weather.BLIZZARD))) {
+                || weather == SeasonListener.Weather.TEMPEST
+                || ((isNether || isVoidFishing) && (weather == SeasonListener.Weather.SNOW || weather == SeasonListener.Weather.BLIZZARD))) {
             min *= 0.9;
             max *= 0.9;
         }
@@ -180,7 +203,12 @@ public class CatchListener implements Listener {
         FishHook hook = e.getHook();
 
         boolean isLavaFishing = hook.getScoreboardTags().contains("lavaHook");
-        boolean isNether = player.getWorld().getEnvironment() == World.Environment.NETHER && isLavaFishing && player.getLocation().getY() < 128;
+
+        World.Environment environment = World.Environment.NORMAL;
+        if (player.getWorld().getEnvironment() == World.Environment.NETHER && isLavaFishing && player.getLocation().getY() < 128)
+            environment = World.Environment.NETHER;
+        else if (hook.getScoreboardTags().contains("voidHook"))
+            environment = World.Environment.THE_END;
 
         ItemStack fishingRod = e.getHand() == EquipmentSlot.HAND
                 ? player.getEquipment().getItemInMainHand() : player.getEquipment().getItemInOffHand();
@@ -193,16 +221,19 @@ public class CatchListener implements Listener {
             bait = null;
         }
 
-        ItemType tackle;
-        try {
-            tackle = ItemType.valueOf(EntityDataUtil.getStringValue(hook, "tackleType"));
-        } catch (IllegalArgumentException ex) {
-            tackle = null;
+        Set<ItemType> tackle = new HashSet<>();
+        String tackleString = EntityDataUtil.getStringValue(hook, "tackleType");
+        for (String str : tackleString.split(",")) {
+            try {
+                tackle.add(ItemType.valueOf(str));
+            } catch (IllegalArgumentException ex) {
+
+            }
         }
 
         List<BiomeGroup> biomes = new ArrayList<>();
 
-        if (hook.getLocation().getY() < 20 && !isNether) biomes.add(BiomeGroup.CAVERNS);
+        if (hook.getLocation().getY() < 20 && environment == World.Environment.NORMAL) biomes.add(BiomeGroup.CAVERNS);
         else {
             for (BiomeGroup group : BiomeGroup.values()) {
                 for (Biome bio : group.getBiomes())
@@ -215,10 +246,16 @@ public class CatchListener implements Listener {
         // Treasure
         double treasureChance = bait == ItemType.MAGNET ? 0.2 : 0.1;
         treasureChance += EntityDataUtil.getIntegerValue(hook, "luckLevel")*0.033;
-        if (tackle == ItemType.VIBRANT_BOBBER) treasureChance *= 0.5;
-        if (tackle == ItemType.GOLD_BOBBER) treasureChance += 0.05;
+        if (tackle.contains(ItemType.VIBRANT_BOBBER)) treasureChance *= 0.5;
+        if (tackle.contains(ItemType.GOLD_BOBBER)) treasureChance += 0.05;
 
-        ItemStack treasureItem = getTreasure(rodType, isNether);
+        if (environment == World.Environment.THE_END) {
+            World world = hook.getWorld();
+            if (!world.getEnderDragonBattle().hasBeenPreviouslyKilled())
+                treasureChance = 0;
+        }
+
+        ItemStack treasureItem = getTreasure(rodType, environment);
         boolean caughtTreasure = Math.random() < treasureChance;
 
         int fishingLevel = EntityDataUtil.getIntegerValue(player, "upgradeLevel.FISHING");
@@ -234,10 +271,10 @@ public class CatchListener implements Listener {
 
         Fish fish = new Fish(fishType);
 
-        if (tackle == ItemType.LEAD_SINKER || tackle == ItemType.STEEL_SINKER) {
+        if (tackle.contains(ItemType.LEAD_SINKER) || tackle.contains(ItemType.STEEL_SINKER)) {
             double amount = 3;
 
-            if (tackle == ItemType.STEEL_SINKER) {
+            if (tackle.contains(ItemType.STEEL_SINKER)) {
                 Material fluid = isLavaFishing ? Material.LAVA : Material.WATER;
                 int depth = 0;
                 Location loc = hook.getLocation();
@@ -263,7 +300,7 @@ public class CatchListener implements Listener {
                     drops.add(treasureItem.clone());
                 }
             }
-            FishingMinigame minigame = new FishingMinigame(player, hook, fishType, drops, difficulty, caughtTreasure, isNether);
+            FishingMinigame minigame = new FishingMinigame(player, hook, fishType, drops, difficulty, caughtTreasure, environment);
             minigame.setTackle(tackle);
             minigame.getRunnable().runTaskTimer(BetterSurvival.getInstance(), 0, 1);
             minigameMap.put(player.getUniqueId(), minigame);
@@ -272,7 +309,7 @@ public class CatchListener implements Listener {
             return;
         }
         ItemStack itemstack = fish.getItem();
-        if (tackle == ItemType.FISH_FRYER && (fishType.getName().startsWith(ChatColor.GREEN+"") || fishType.getName().startsWith(ChatColor.BLUE+""))) {
+        if (tackle.contains(ItemType.FISH_FRYER) && (fishType.getName().startsWith(ChatColor.GREEN+"") || fishType.getName().startsWith(ChatColor.BLUE+""))) {
             switch (itemstack.getType()) {
                 case COD -> itemstack = new ItemStack(Material.COOKED_COD);
                 case SALMON -> itemstack = new ItemStack(Material.COOKED_SALMON);
@@ -305,10 +342,10 @@ public class CatchListener implements Listener {
 
 
         // Nether Mob Spawning - Chance to spawn hostile mob when fishing in nether
-        if (isNether) {
+        if (environment == World.Environment.NETHER) {
             double chance = 0.2;
-            if (tackle == ItemType.BATTLE_BOBBER) chance = 0.5;
-            else if (tackle == ItemType.CALMING_BOBBER) chance = 0.1;
+            if (tackle.contains(ItemType.BATTLE_BOBBER)) chance = 0.5;
+            if (tackle.contains(ItemType.CALMING_BOBBER)) chance *= 0.5;
 
             if (Math.random() < chance) {
                 e.setExpToDrop(e.getExpToDrop()+15);
@@ -347,14 +384,22 @@ public class CatchListener implements Listener {
         }
     }
 
-    private ItemStack getTreasure(ItemType fishingRod, boolean isNether) {
+    private ItemStack getTreasure(ItemType fishingRod, World.Environment environment) {
         // Treasure Chest
-        if (Math.random() < 0.2)
-            return isNether ? new TreasureBundle(fishingRod).getItem() : new TreasureChest(fishingRod).getItem();
-        return isNether ? new TreasurePot(fishingRod).getItem() : new TreasureSand(fishingRod).getItem();
+        if (Math.random() < (environment == World.Environment.THE_END ? 0.1 : 0.2))
+            return switch (environment) {
+                case NETHER -> new TreasureBundle(fishingRod).getItem();
+                case THE_END -> new TreasureBox(fishingRod).getItem();
+                default -> new TreasureChest(fishingRod).getItem();
+            };
+        return switch (environment) {
+            case NETHER -> new TreasurePot(fishingRod).getItem();
+            case THE_END -> new TreasureVase(fishingRod).getItem();
+            default -> new TreasureSand(fishingRod).getItem();
+        };
     }
 
-    private Fish.FishType getCatch(List<BiomeGroup> biomes, ItemType bait, ItemType tackle) {
+    private Fish.FishType getCatch(List<BiomeGroup> biomes, ItemType bait, Set<ItemType> tackle) {
         Fish.FishType[] possibleFish = Arrays.stream(Fish.FishType.values())
                 .filter(f -> biomes.contains(f.getBiome())
                         && Arrays.stream(f.getSeason()).toList().contains(Season.getSeason())
@@ -376,22 +421,21 @@ public class CatchListener implements Listener {
         return possibleFish[idx];
     }
 
-    private static int getWeight(ItemType tackle, Fish.FishType type) {
+    private static int getWeight(Set<ItemType> tackle, Fish.FishType type) {
         int amount = type.getWeight();
-        if (tackle == ItemType.VIBRANT_BOBBER) {
+        if (amount <= 30 && tackle.contains(ItemType.GOLD_BOBBER)) amount = (int) (amount * 0.5f);
+        if (tackle.contains(ItemType.VIBRANT_BOBBER)) {
             if (amount <= 5) {
                 amount *= 5;
             } else if (amount <= 15)
                 amount = 25;
         }
-        if (amount <= 30 && tackle == ItemType.GOLD_BOBBER) amount = (int) (amount * 0.5f);
         return amount;
     }
 
 
     public static void applyGlow(Item item) {
         if (ItemDataUtil.getStringValue(item.getItemStack(), "fishType").equals("")) return;
-        createTeams();
 
         // Add rarity glow to the caught fish
         for (ChatColor color : fishColors) {
@@ -399,17 +443,6 @@ public class CatchListener implements Listener {
             Bukkit.getScoreboardManager().getMainScoreboard().getTeam(color.name()).addEntry(item.getUniqueId()+"");
             item.setGlowing(true);
             break;
-        }
-    }
-
-    private static void createTeams() {
-        Scoreboard board = Bukkit.getScoreboardManager().getMainScoreboard();
-        for (ChatColor color : fishColors) {
-            if (board.getTeam(color.name()) == null)
-                board.registerNewTeam(color.name());
-
-            Team team = board.getTeam(color.name());
-            team.setColor(color);
         }
     }
 }

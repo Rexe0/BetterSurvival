@@ -6,6 +6,7 @@ import me.rexe0.bettersurvival.item.ItemType;
 import me.rexe0.bettersurvival.util.ItemDataUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BundleMeta;
 
@@ -34,7 +35,7 @@ public class TreasureBundle extends Item {
         List<ItemStack> loot = new ArrayList<>();
 
         for (int i = 0; i < 3; i++) {
-            loot.add(TreasureDrop.getTreasureItem(null, fishingRod, true));
+            loot.add(TreasureDrop.getTreasureItem(null, fishingRod, World.Environment.NETHER));
         }
         meta.setItems(loot);
         item.setItemMeta(meta);

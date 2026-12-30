@@ -17,18 +17,32 @@ public class NetheriteRodListener implements Listener {
     @EventHandler
     public void onPrepareSmithing(PrepareSmithingEvent e) {
         SmithingInventory inv = e.getInventory();
-        if (inv.getInputTemplate() == null || inv.getInputTemplate().getType() != Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE || inv.getInputMineral() == null || inv.getInputMineral().getType() != Material.NETHERITE_INGOT) return;
+        ItemStack template = inv.getInputTemplate();
         ItemStack item = inv.getInputEquipment();
-        ItemType type = ItemDataUtil.getItemType(item);
-        if (type != ItemType.TUNGSTEN_FISHING_ROD) return;
-        ItemStack result = ItemType.NETHERITE_FISHING_ROD.getItem().getItem();
-        ItemMeta meta = item.getItemMeta();
-        ItemMeta resultMeta = result.getItemMeta();
+        ItemStack mineral = inv.getInputMineral();
+        if (template == null || item == null || mineral == null) return;
 
+        ItemType type = ItemDataUtil.getItemType(item);
+        ItemType resultType;
+
+        if (type == ItemType.TUNGSTEN_FISHING_ROD
+                && template.getType() == Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE
+                && mineral.getType() == Material.NETHERITE_INGOT) {
+            resultType = ItemType.NETHERITE_FISHING_ROD;
+        } else if (type == ItemType.IRIDIUM_FISHING_ROD
+                && template.getType() == Material.SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE
+                && ItemDataUtil.getItemType(mineral) == ItemType.DRAGON_SCALE) {
+            resultType = ItemType.DRAGON_FISHING_ROD;
+        } else {
+            return;
+        }
+
+        ItemStack result = resultType.getItem().getItem();
         if (PearlListener.isUpgraded(item))
             PearlListener.upgradeRod(result);
 
-        for (Map.Entry<Enchantment, Integer> entry : meta.getEnchants().entrySet()) {
+        ItemMeta resultMeta = result.getItemMeta();
+        for (Map.Entry<Enchantment, Integer> entry : item.getItemMeta().getEnchants().entrySet()) {
             resultMeta.addEnchant(entry.getKey(), entry.getValue(), true);
         }
         result.setItemMeta(resultMeta);

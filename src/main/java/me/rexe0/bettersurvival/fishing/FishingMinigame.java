@@ -7,6 +7,7 @@ import me.rexe0.bettersurvival.util.RandomUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
+import org.bukkit.World;
 import org.bukkit.entity.FishHook;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
@@ -16,6 +17,7 @@ import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 public class FishingMinigame {
     private final Player player;
@@ -24,11 +26,12 @@ public class FishingMinigame {
     private final List<ItemStack> items;
     private final Difficulty difficulty;
     private final boolean hasTreasure;
-    private final boolean isNether;
-    private boolean isFirstCatch;
-    private boolean isFirstNetherCatch;
+    private final World.Environment environment;
+    private final boolean isFirstCatch;
+    private final boolean isFirstNetherCatch;
+    private final boolean isFirstVoidCatch;
 
-    private ItemType tackle;
+    private Set<ItemType> tackle;
 
     private boolean isFinished;
     private int i;
@@ -40,23 +43,30 @@ public class FishingMinigame {
     private int burnCooldown;
     private double fishStrength;
 
-    public FishingMinigame(Player player, FishHook hook, Fish.FishType fishType, List<ItemStack> items, Difficulty difficulty, boolean hasTreasure, boolean isNether) {
+    private double corruptionProgress;
+    private double corruptionDelay;
+    private VoidExpel voidExpel;
+
+    public FishingMinigame(Player player, FishHook hook, Fish.FishType fishType, List<ItemStack> items, Difficulty difficulty, boolean hasTreasure, World.Environment environment) {
         this.player = player;
         this.hook = hook;
         this.fishType = fishType;
         this.items = items;
         this.difficulty = difficulty;
-        this.isNether = isNether;
+        this.environment = environment;
         this.progress = 0.125;
         this.location = 0.5;
         this.fishLocation = RandomUtil.getRandom().nextDouble(0.3, 0.7);
         this.hasTreasure = hasTreasure;
         this.isFirstCatch = !FishFile.getPlayerData(player).hasCaughtRareFish();
         this.isFirstNetherCatch = !FishFile.getPlayerData(player).hasCaughtRareNetherFish();
+        this.isFirstVoidCatch = !FishFile.getPlayerData(player).hasCaughtRareVoidFish();
         this.fishStrength = 1;
+        if (environment == World.Environment.THE_END)
+            this.voidExpel = new VoidExpel(player);
     }
 
-    public void setTackle(ItemType tackle) {
+    public void setTackle(Set<ItemType> tackle) {
         this.tackle = tackle;
     }
 
@@ -77,7 +87,7 @@ public class FishingMinigame {
             float currentPercent = i / 40f;
             ChatColor color;
 
-            if (isNether && (currentPercent >= location - 0.03 && currentPercent <= location + 0.03)) {
+            if (environment == World.Environment.NETHER && (currentPercent >= location - 0.03 && currentPercent <= location + 0.03)) {
                 // Nether hook
                 color = ChatColor.DARK_GREEN;
                 if (i == 40 && colors.getFirst().equals(ChatColor.GREEN))
@@ -89,16 +99,20 @@ public class FishingMinigame {
             } else if (currentPercent >= location - (progress / 2) - 0.1 && currentPercent <= location + (progress / 2) + 0.1)
                 color = ChatColor.YELLOW;
             else color = ChatColor.RED;
+
+            if (environment == World.Environment.THE_END && (currentPercent < corruptionProgress/2 || currentPercent > 1-(corruptionProgress/2)))
+                color = ChatColor.DARK_PURPLE;
+
             colors.add(color);
         }
-        if (isNether) {
+        if (environment == World.Environment.NETHER) {
             // Add 20% lava to left and right
             for (int i = 0; i < 2; i++)
                 for (int j = 0; j < 8; j++)
                     colors.add(i == 0 ? 0 : colors.size(), ChatColor.GOLD);
         }
         int fishLoc = (int) Math.round(fishLocation * 40);
-        if (isNether) fishLoc += 8;
+        if (environment == World.Environment.NETHER) fishLoc += 8;
         colors.set(fishLoc, ChatColor.DARK_BLUE);
 
         for (int i = 0; i < colors.size(); i++) {
@@ -114,12 +128,21 @@ public class FishingMinigame {
                 subtitle = ChatColor.GOLD + "Keep the " + ChatColor.BLUE + "Fish" + ChatColor.GOLD + " in the " + ChatColor.GREEN + "green area" + ChatColor.GOLD + "!";
             else
                 subtitle = ChatColor.GOLD + "Keep going until the whole bar turns " + ChatColor.GREEN + "green" + ChatColor.GOLD + "!";
-        } else if (isFirstNetherCatch) {
+        } else if (isFirstNetherCatch && environment == World.Environment.NETHER) {
             if (i < 80)
                 subtitle = ChatColor.GOLD + "Your " + ChatColor.DARK_GREEN + "Hook" + ChatColor.GOLD + " is now flanked by Lava";
             else if (i < 160)
                 subtitle = ChatColor.GOLD + "If it touches the Lava, you lose progress";
             else if (i < 220)
+                subtitle = ChatColor.GOLD + "Keep the " + ChatColor.BLUE + "Fish" + ChatColor.GOLD + " in the " + ChatColor.GREEN + "green area" + ChatColor.GOLD + "!";
+            else
+                subtitle = ChatColor.GOLD + "Keep going until the whole bar turns " + ChatColor.GREEN + "green" + ChatColor.GOLD + "!";
+        } else if (isFirstVoidCatch && environment == World.Environment.THE_END) {
+            if (i < 80)
+                subtitle = ChatColor.GOLD + "Your bar now slowly corrupts over time";
+            else if (i < 200)
+                subtitle = ChatColor.GOLD + "Follow the background trails to expel "+ChatColor.DARK_PURPLE+"The Void";
+            else if (i < 260)
                 subtitle = ChatColor.GOLD + "Keep the " + ChatColor.BLUE + "Fish" + ChatColor.GOLD + " in the " + ChatColor.GREEN + "green area" + ChatColor.GOLD + "!";
             else
                 subtitle = ChatColor.GOLD + "Keep going until the whole bar turns " + ChatColor.GREEN + "green" + ChatColor.GOLD + "!";
@@ -137,8 +160,8 @@ public class FishingMinigame {
                 progress += 0.05;
             else if (getFishLocation() == 0) {// If in red, reduce progress. If in yellow then don't do anything
                 double amount = Math.min(0.075, Math.max(0.005, Math.pow(progress, 2)));
-                if (tackle == ItemType.JUMBO_HOOK) amount /= 2;
-                if (isFirstCatch || isFirstNetherCatch && i < 220) amount = 0;
+                if (tackle.contains(ItemType.JUMBO_HOOK)) amount /= 2;
+                if ((isFirstCatch || (isFirstNetherCatch && environment == World.Environment.NETHER) || (isFirstVoidCatch && environment == World.Environment.THE_END)) && i < 220) amount = 0;
                 progress -= amount;
             }
         }
@@ -150,7 +173,7 @@ public class FishingMinigame {
         } else if (i % 4 == 0)
             locationVelocity -= 0.01;
 
-        if (isNether)  {
+        if (environment == World.Environment.NETHER)  {
             if (burnCooldown > 0) burnCooldown--;
             // Hook is burned, lose progress
             else if (location+0.03 >= 1 || location-0.03 <= 0) {
@@ -165,13 +188,33 @@ public class FishingMinigame {
                     locationVelocity = 0.05;
                 else locationVelocity = -0.035;
             }
+        } else if (environment == World.Environment.THE_END) {
+            if (voidExpel.tick()) {
+                corruptionProgress = 0;
+                corruptionDelay = 30;
+            }
+            if (corruptionDelay > 0)
+                corruptionDelay--;
+            else
+                corruptionProgress += (isFirstVoidCatch ? 0.0025 : 0.005);
+
+            // Fully corrupted = instant loss
+            if (corruptionProgress >= 1) {
+                UI = ChatColor.DARK_PURPLE+"";
+                for (int i = 0; i < 41; i++) UI += "|";
+
+                player.sendTitle(UI, "", 0, 10, 10);
+                player.playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_HURT, 1, 0.5f);
+                isFinished = true;
+                return;
+            }
         }
 
         double erraticMultiplier = 2.5f;
-        if (getFishLocation() == 2 && tackle == ItemType.BARBED_HOOK) erraticMultiplier = 1.5f;
+        if (getFishLocation() == 2 && tackle.contains(ItemType.BARBED_HOOK)) erraticMultiplier = 1.5f;
 
         // Fish Location
-        if (isNether) {
+        if (environment == World.Environment.NETHER) {
             // Nether fish like to hide in lava flanks
             if (difficulty == Difficulty.EASY) {
                 double amount = RandomUtil.getRandom().nextDouble(0.006, 0.01);
@@ -247,6 +290,8 @@ public class FishingMinigame {
     private int getFishLocation() {
         // If in lava (outside of normal bar), progress decreases
         if (fishLocation < 0 || fishLocation > 1) return 0;
+        // If in void, progress decreases
+        if (fishLocation < corruptionProgress/2 || fishLocation > 1-corruptionProgress/2) return 0;
         if (fishLocation >= location - (progress / 2) && fishLocation <= location + (progress / 2)) return 2;
         if (fishLocation < location - (progress / 2) - 0.1 || fishLocation > location + (progress / 2) + 0.1) return 0;
         return 1;
@@ -255,7 +300,7 @@ public class FishingMinigame {
     private void win() {
         for (ItemStack drop : items) {
 
-            if (tackle == ItemType.FISH_FRYER && (fishType.getName().startsWith(ChatColor.GREEN+"") || fishType.getName().startsWith(ChatColor.BLUE+""))) {
+            if (tackle.contains(ItemType.FISH_FRYER) && (fishType.getName().startsWith(ChatColor.GREEN+"") || fishType.getName().startsWith(ChatColor.BLUE+""))) {
                 switch (drop.getType()) {
                     case COD -> drop = new ItemStack(Material.COOKED_COD);
                     case SALMON -> drop = new ItemStack(Material.COOKED_SALMON);
@@ -283,7 +328,7 @@ public class FishingMinigame {
 
         if (fishType.getName().startsWith(ChatColor.GOLD+"")) {
             String UI = ChatColor.GOLD+"";
-            for (int i = 0; i < (isNether ? 57 : 41); i++) UI += "|";
+            for (int i = 0; i < (environment == World.Environment.NETHER ? 57 : 41); i++) UI += "|";
             player.sendTitle(UI, "", 0, 10, 10);
             player.playSound(player.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 1, 1);
         }
@@ -299,7 +344,8 @@ public class FishingMinigame {
 
         isFinished = true;
         if (isFirstCatch) FishFile.getPlayerData(player).setHasCaughtRareFish(true);
-        else if (isFirstNetherCatch) FishFile.getPlayerData(player).setHasCaughtRareNetherFish(true);
+        else if (isFirstNetherCatch && environment == World.Environment.NETHER) FishFile.getPlayerData(player).setHasCaughtRareNetherFish(true);
+        else if (isFirstVoidCatch && environment == World.Environment.THE_END) FishFile.getPlayerData(player).setHasCaughtRareVoidFish(true);
     }
 
     public void onReel() {

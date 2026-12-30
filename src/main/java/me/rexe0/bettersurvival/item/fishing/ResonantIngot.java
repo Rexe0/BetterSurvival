@@ -1,6 +1,8 @@
-package me.rexe0.bettersurvival.item;
+package me.rexe0.bettersurvival.item.fishing;
 
 import me.rexe0.bettersurvival.BetterSurvival;
+import me.rexe0.bettersurvival.item.Item;
+import me.rexe0.bettersurvival.item.ItemType;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -25,9 +27,9 @@ public class ResonantIngot extends Item {
 
 
     public Recipe getRecipe() {
-        ItemStack item = ItemType.RESONANT_INGOT.getItem().getItem();
+        ItemStack item = me.rexe0.bettersurvival.item.ItemType.RESONANT_INGOT.getItem().getItem();
         ShapelessRecipe recipe = new ShapelessRecipe(new NamespacedKey(BetterSurvival.getInstance(), getID()), item);
-        recipe.addIngredient(RecipeChoice.exactChoice(ItemType.PLATINUM_INGOT.getItem().getItem()));
+        recipe.addIngredient(RecipeChoice.exactChoice(me.rexe0.bettersurvival.item.ItemType.PLATINUM_INGOT.getItem().getItem()));
         recipe.addIngredient(RecipeChoice.exactChoice(ItemType.PLATINUM_INGOT.getItem().getItem()));
         recipe.addIngredient(Material.ECHO_SHARD);
         recipe.addIngredient(Material.ECHO_SHARD);
