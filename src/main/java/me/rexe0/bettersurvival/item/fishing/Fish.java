@@ -143,7 +143,7 @@ public class Fish extends Item {
         GIANT_TUNA(Material.COD, ChatColor.GOLD+"Giant Tuna", BiomeGroup.ANY_OCEAN, new Season[]{Season.SPRING, Season.SUMMER}, Time.DAY, 50, 60, 1),
         GOLDEN_CARP(Material.COD, ChatColor.GOLD+"Golden Carp", BiomeGroup.ANY_OCEAN, new Season[]{Season.SPRING, Season.AUTUMN}, Time.DAWN, 37, 44, 1),
         WITHER_SHARK(Material.TROPICAL_FISH,ChatColor.GOLD+"Wither Shark", BiomeGroup.THE_NETHER, Time.LAVA_RAIN, 36, 45, 1),
-        DRAGON_SHARK(Material.COD,ChatColor.GOLD+"Dragon Shark", BiomeGroup.DRAGON_ISLAND, Time.VOID_RAIN, 50, 80, 1),
+        DRAGON_SHARK(Material.TROPICAL_FISH,ChatColor.GOLD+"Dragon Shark", BiomeGroup.DRAGON_ISLAND, Time.VOID_RAIN, 50, 80, 1),
         ILLUMINATED_GLOOMFISH(Material.COD, ChatColor.GOLD+"Illuminated Gloomfish", BiomeGroup.ANY_OCEAN, new Season[]{Season.WINTER}, Time.WINTER_SOLSTICE_NIGHT, 40, 50, 2),
         MONSTER_SALMON(Material.SALMON, ChatColor.GOLD+"Monster Salmon", BiomeGroup.RIVER, new Season[]{Season.AUTUMN}, Time.SALMON_RUN, 35, 52, 3);
 

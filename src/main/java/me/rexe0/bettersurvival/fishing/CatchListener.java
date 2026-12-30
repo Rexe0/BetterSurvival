@@ -271,26 +271,25 @@ public class CatchListener implements Listener {
 
         Fish fish = new Fish(fishType);
 
-        if (tackle.contains(ItemType.LEAD_SINKER) || tackle.contains(ItemType.STEEL_SINKER)) {
-            double amount = 3;
-
-            if (tackle.contains(ItemType.STEEL_SINKER)) {
-                Material fluid = isLavaFishing ? Material.LAVA : Material.WATER;
-                int depth = 0;
-                Location loc = hook.getLocation();
-                for (int y = loc.getBlockY()-1; y > -64; y--) {
-                    if (hook.getWorld().getType(loc.getBlockX(), y, loc.getBlockZ()) != fluid) {
-                        if (hook.getWorld().getBlockAt(loc.getBlockX(), y, loc.getBlockZ()).getBlockData() instanceof Waterlogged waterlogged)
-                            if (!waterlogged.isWaterlogged()) break;
+        double addedWeight = 0;
+        if (tackle.contains(ItemType.LEAD_SINKER))
+            addedWeight += 3;
+        if (tackle.contains(ItemType.STEEL_SINKER)) {
+            Material fluid = isLavaFishing ? Material.LAVA : Material.WATER;
+            int depth = 0;
+            Location loc = hook.getLocation();
+            for (int y = loc.getBlockY()-1; y > -64; y--) {
+                if (hook.getWorld().getType(loc.getBlockX(), y, loc.getBlockZ()) != fluid) {
+                    if (hook.getWorld().getBlockAt(loc.getBlockX(), y, loc.getBlockZ()).getBlockData() instanceof Waterlogged waterlogged)
+                        if (!waterlogged.isWaterlogged()) break;
                         else break;
-                    }
-                    depth++;
                 }
-                amount = Math.min(6, depth/7d); // Max increase of 6 lbs at 42 blocks depth
-                if (amount > fishType.getMaximumWeight()) amount = fishType.getMaximumWeight(); // Cap fish weight increase at double
+                depth++;
             }
-            fish.addWeight(amount);
+            addedWeight += Math.min(6, depth/7d); // Max increase of 6 lbs at 42 blocks depth
         }
+        if (addedWeight > fishType.getMaximumWeight()) addedWeight = fishType.getMaximumWeight(); // Cap fish weight increase at double
+        fish.addWeight(addedWeight);
 
         if (difficulty != null) {
             List<ItemStack> drops = new ArrayList<>();
