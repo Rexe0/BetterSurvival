@@ -42,6 +42,6 @@ public class DragonFishingRod extends Item {
                 item,
                 new RecipeChoice.MaterialChoice(Material.SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE),
                 RecipeChoice.exactChoice(ItemType.IRIDIUM_FISHING_ROD.getItem().getItem()),
-                RecipeChoice.exactChoice(ItemType.DRAGON_SCALE.getItem().getItem()));
+                RecipeChoice.exactChoice(ItemType.DRACONIC_SHARD.getItem().getItem()));
     }
 }

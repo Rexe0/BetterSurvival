@@ -105,6 +105,7 @@ public enum ItemType {
 
     IRIDIUM_SHARD(new IridiumShard()),
     IRIDIUM_CHUNK(new IridiumChunk()),
+    DRACONIC_SHARD(new DraconicShard()),
     ENDSTONE_FISHING_ROD(new EndstoneFishingRod()),
     IRIDIUM_FISHING_ROD(new IridiumFishingRod()),
     DRAGON_FISHING_ROD(new DragonFishingRod()),
