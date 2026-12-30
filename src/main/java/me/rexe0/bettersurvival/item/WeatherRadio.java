@@ -6,11 +6,14 @@ import me.rexe0.bettersurvival.weather.Season;
 import me.rexe0.bettersurvival.weather.SeasonListener;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Villager;
 import org.bukkit.event.entity.VillagerAcquireTradeEvent;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.MerchantRecipe;
+import org.bukkit.inventory.meta.ItemMeta;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -30,6 +33,18 @@ public class WeatherRadio extends Item {
         lore.add(ChatColor.GRAY+"days tomorrow.");
         return lore;
     }
+
+    @Override
+    public ItemStack getItem() {
+        ItemStack item = super.getItem();
+        item.addUnsafeEnchantment(Enchantment.PROTECTION, 1);
+        ItemMeta meta = item.getItemMeta();
+        meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
+        meta.addItemFlags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
+        item.setItemMeta(meta);
+        return item;
+    }
+
     @Override
     public boolean onRightClick(Player player) {
         Season season = Season.getSeason();
