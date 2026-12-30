@@ -119,11 +119,14 @@ This is a plugin that contains several features that I think would improve the c
 - After a player enters the end, phantoms that naturally spawn around them will be slightly bigger and can drop phantom membranes (to repair elytra with)
 - After a player enters the end, the naturally spawning piglins around them will always spawn with a piece of netherite armor (that can't be dropped)
 - The Ender Dragon now takes 80% less damage from block explosions
+- Periodically, it can cloak every player in darkness and call on a few Endermen to start targeting each player
 - Once reaching 0 health, the Ender Dragon will reach its second phase, creating a massive lightning storm and healing to full. 
 - The Ender Dragon gains three new 'attacks' during its second phase that it can use periodically:
-  - It will channel lightning on itself and strike the tallest block at each player, dealing heavy damage if it does manage to hit the player
-  - It can summon a fireball that moves rapidly towards the player and explodes (Similar to Ghast but with heavier damage)
-  - It can cloak every player in darkness and call on a few Endermen to start targeting each player
+  - Shoot a barrage of dragon fireballs in a line
+  - Dive down on a player and breathe fire across the island
+  - Summon end crystals that beam every player, which cause an powerful explosion after a delay
+- In its second phase, it takes less damage when not perched but does not perch naturally
+- It will resummon an end crystal which needs to be destroyed to force the dragon to perch again
 - The Ender Dragon can drop 2-4 dragon scales on death
 - Spawning a Wither while any nearby player is inflicted with Bad Omen will instead spawn a Primeval Wither
 - The Primeval Wither has far more health than a regular wither and shoots more wither skulls as its health gets slower.
