@@ -66,11 +66,12 @@ public enum ItemType {
     GOAT_GLIDERS(new GoatGliders()),
     CURRY_KICKS(new CurryKicks()),
 
-    FISH_CODEX(new FishCodex()),
-    PLATINUM_ORE(new PlatinumOre()),
-    PLATINUM_INGOT(new PlatinumIngot()),
-    RESONANT_INGOT(new ResonantIngot()),
+
+
+    FISH(new Fish(Fish.FishType.BASS)),
     FISH_STEW(new FishStew(new BiomeGroup[3], new double[3])),
+    FISH_CODEX(new FishCodex()),
+
     BARBED_HOOK(new BarbedHook()),
     JUMBO_HOOK(new JumboHook()),
     VIBRANT_BOBBER(new VibrantBobber()),
@@ -82,13 +83,16 @@ public enum ItemType {
     LEAD_SINKER(new LeadSinker()),
     STEEL_SINKER(new SteelSinker()),
     FISH_FRYER(new FishFryer()),
+
     BAIT(new Bait()),
     MAGNET(new Magnet()),
     PREMIUM_BAIT(new PremiumBait()),
-    FISH(new Fish(Fish.FishType.BASS)),
-    TREASURE_CHEST(new TreasureChest(null)),
-    TREASURE_SAND(new TreasureSand(null)),
+    CHUM_BUCKET(new ChumBucket(1)),
 
+
+    PLATINUM_ORE(new PlatinumOre()),
+    PLATINUM_INGOT(new PlatinumIngot()),
+    RESONANT_INGOT(new ResonantIngot()),
     COPPER_FISHING_ROD(new CopperFishingRod()),
     PLATINUM_FISHING_ROD(new PlatinumFishingRod()),
     RESONANT_FISHING_ROD(new ResonantFishingRod()),
@@ -104,6 +108,9 @@ public enum ItemType {
     ENDSTONE_FISHING_ROD(new EndstoneFishingRod()),
     IRIDIUM_FISHING_ROD(new IridiumFishingRod()),
     DRAGON_FISHING_ROD(new DragonFishingRod()),
+
+    TREASURE_CHEST(new TreasureChest(null)),
+    TREASURE_SAND(new TreasureSand(null)),
 
     TREASURE_POT(new TreasurePot(null)),
     TREASURE_BUNDLE(new TreasureBundle(null)),

@@ -62,9 +62,14 @@ public final class BetterSurvival extends JavaPlugin {
 
     private Map<NamespacedKey, Recipe> recipes;
     private BukkitRunnable structureOrderManagerRunnable;
+    private ChummedWaterManager chummedWaterManager;
 
     public static ConfigLoader getConfigLoader() {
         return configLoader;
+    }
+
+    public ChummedWaterManager getChummedWaterManager() {
+        return chummedWaterManager;
     }
 
     public World getDefaultWorld() {
@@ -94,6 +99,8 @@ public final class BetterSurvival extends JavaPlugin {
         ConfigLoader loader = new ConfigLoader(getConfig());
         getCommand("bettersurvivalreload").setExecutor(loader);
         configLoader = loader;
+
+        chummedWaterManager = new ChummedWaterManager(this);
 
         generateStructuresFiles();
 
@@ -220,6 +227,8 @@ public final class BetterSurvival extends JavaPlugin {
             golfBall.remove();
         for (BasketballEntity basketball : BasketballEntity.getBasketballs().toArray(new BasketballEntity[0]))
             basketball.remove();
+
+        chummedWaterManager.shutdown();
 
         recipes.keySet().forEach(r -> getServer().removeRecipe(r));
 
