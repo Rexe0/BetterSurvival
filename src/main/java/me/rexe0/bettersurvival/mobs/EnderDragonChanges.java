@@ -35,8 +35,12 @@ public class EnderDragonChanges implements Listener {
     @EventHandler
     public void onDeath(EntityDeathEvent e) {
         if (e.getEntityType() != EntityType.ENDER_DRAGON) return;
+        if (e.getEntity().getWorld().getEnvironment() != World.Environment.THE_END) return;
+        boolean hasBeenKilled = e.getEntity().getWorld().getEnderDragonBattle().hasBeenPreviouslyKilled();
+
         ItemStack item = ItemType.DRAGON_SCALE.getItem().getItem();
-        item.setAmount(RandomUtil.getRandom().nextInt(2, 5));
+
+        item.setAmount(hasBeenKilled ? RandomUtil.getRandom().nextInt(2, 4) : 2);
         e.getEntity().getWorld().dropItemNaturally(e.getEntity().getLocation(), item);
     }
 
