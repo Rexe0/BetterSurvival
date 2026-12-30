@@ -1,5 +1,6 @@
 package me.rexe0.bettersurvival.item.fishing;
 
+import me.rexe0.bettersurvival.BetterSurvival;
 import me.rexe0.bettersurvival.fishing.FishData;
 import me.rexe0.bettersurvival.fishing.FishFile;
 import me.rexe0.bettersurvival.item.Item;
@@ -9,9 +10,12 @@ import me.rexe0.bettersurvival.util.SkullUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.Sound;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
@@ -32,9 +36,30 @@ public class FishCodex extends Item {
         lore.add(ChatColor.GRAY+"and how many you've caught.");
         return lore;
     }
-
+    @Override
+    public ItemStack getItem() {
+        ItemStack item = super.getItem();
+        ItemMeta meta = item.getItemMeta();
+        meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
+        meta.addEnchant(Enchantment.PROTECTION, 1, true);
+        item.setItemMeta(meta);
+        return item;
+    }
     public void onCatch(Player player, Fish.FishType type) {
-        FishFile.getPlayerData(player).addFish(type);
+        FishData data = FishFile.getPlayerData(player);
+        data.addFish(type);
+
+        for (Fish.FishType fishType : Fish.FishType.values())
+            if (data.getAmountFished(fishType) <= 0) return;
+
+        // Player has caught all fish
+        if (player.getScoreboardTags().contains("upgradedFishingRig")) return;
+        player.addScoreboardTag("upgradedFishingRig");
+
+        Bukkit.getScheduler().runTaskLater(BetterSurvival.getInstance(), () -> {
+            player.sendTitle(ChatColor.GOLD+""+ChatColor.BOLD+"ALL FISH CAUGHT", ChatColor.BLUE+"Fishing Rig Upgraded", 5, 40, 40);
+            player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1, 1);
+        }, 20);
     }
     @Override
     public boolean onRightClick(Player player) {
@@ -84,6 +109,27 @@ public class FishCodex extends Item {
                 ItemStack item = new ItemStack(Material.ARROW);
                 ItemMeta meta = item.getItemMeta();
                 meta.setDisplayName(ChatColor.GREEN+"Next Page");
+                item.setItemMeta(meta);
+                inv.setItem(i, item);
+            }
+            if (i == 4) {
+                ItemStack item = new ItemStack(Material.FISHING_ROD);
+                ItemMeta meta = item.getItemMeta();
+                meta.setDisplayName(ChatColor.GREEN+"Fish Codex");
+                List<String> lore = new ArrayList<>();
+                lore.add(ChatColor.GRAY+"View all the fish that");
+                lore.add(ChatColor.GRAY+"you can catch, and the");
+                lore.add(ChatColor.GRAY+"details about them.");
+                lore.add(" ");
+                lore.add(ChatColor.GRAY+"Catch every fish at least");
+                lore.add(ChatColor.GRAY+"once to upgrade your fishing");
+                lore.add(ChatColor.GRAY+"rig, allowing you to use");
+                lore.add(ChatColor.GRAY+"two unique tackle instead of one.");
+                meta.setLore(lore);
+                if (player.getScoreboardTags().contains("upgradedFishingRig")) {
+                    meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
+                    meta.addEnchant(Enchantment.PROTECTION, 1, true);
+                }
                 item.setItemMeta(meta);
                 inv.setItem(i, item);
             }
