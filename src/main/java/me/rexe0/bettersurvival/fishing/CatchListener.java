@@ -291,6 +291,10 @@ public class CatchListener implements Listener {
         if (addedWeight > fishType.getMaximumWeight()) addedWeight = fishType.getMaximumWeight(); // Cap fish weight increase at double
         fish.addWeight(addedWeight);
 
+        // Fishing in the end eats hunger quickly
+        if (environment == World.Environment.THE_END)
+            player.setFoodLevel(Math.max(0, player.getFoodLevel()-1));
+
         if (difficulty != null) {
             List<ItemStack> drops = new ArrayList<>();
             drops.add(fish.getItem());
