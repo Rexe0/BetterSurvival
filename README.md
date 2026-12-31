@@ -165,7 +165,7 @@ This is a plugin that contains several features that I think would improve the c
 - Lava rods can fish in lava and in the Nether, yielding new fish
 - Fishing in the Nether gives treasure from a new loot pool, has a more difficult minigame and has a chance to fish up hostile enemies
 - If it rains or snows in the overworld, it will rain lava in the Nether making fishing faster and also allowing the player to catch new fish types
-- Players can now craft void fishing rods: Endstone, Iridium and Dragon (Endstone Rod uses 3 endstone, Iridium Rod uses 3 Iridium Shards, each made by smelting Iridium chunks. Dragon Rod is made from upgrading the Iridium Rod using the Spire armor trim + 1 Draconic Shard (Crafted using 2 Iridium Shards + 2 Dragon Scales) at a smithing table)
+- Players can now craft void fishing rods: Endstone, Iridium and Dragon (Endstone Rod uses 3 endstone, Iridium Rod uses 3 Iridium Shards, each made by smelting Iridium chunks. Dragon Rod is made from upgrading the Iridium Rod using the Spire armor trim + 1 Draconic Shard (Crafted using 3 Iridium Shards + 3 Dragon Scales) at a smithing table)
 - Void rods can fish in the void of The End at the cost of extra hunger, yielding new fish and a new treasure loot pool, alongside a modified minigame
 - If it rains or snows in the overworld, it will rain void in The End, making fishing faster and also allowing the player to catch new fish types
 - Catching every fish type in the game will upgrade your Fishing Rig, allowing you to use 2 unique Tackle instead of just one

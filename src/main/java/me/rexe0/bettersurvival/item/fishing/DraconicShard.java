@@ -32,6 +32,8 @@ public class DraconicShard extends Item {
         ShapelessRecipe recipe = new ShapelessRecipe(new NamespacedKey(BetterSurvival.getInstance(), getID()), item);
         recipe.addIngredient(RecipeChoice.exactChoice(ItemType.IRIDIUM_SHARD.getItem().getItem()));
         recipe.addIngredient(RecipeChoice.exactChoice(ItemType.IRIDIUM_SHARD.getItem().getItem()));
+        recipe.addIngredient(RecipeChoice.exactChoice(ItemType.IRIDIUM_SHARD.getItem().getItem()));
+        recipe.addIngredient(RecipeChoice.exactChoice(ItemType.DRAGON_SCALE.getItem().getItem()));
         recipe.addIngredient(RecipeChoice.exactChoice(ItemType.DRAGON_SCALE.getItem().getItem()));
         recipe.addIngredient(RecipeChoice.exactChoice(ItemType.DRAGON_SCALE.getItem().getItem()));
         return recipe;
