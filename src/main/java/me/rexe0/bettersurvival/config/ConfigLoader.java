@@ -13,7 +13,6 @@ import java.io.File;
 public class ConfigLoader implements CommandExecutor {
     private FileConfiguration config;
 
-    private boolean mendingChanges;
     private boolean blizzardHarmful;
     private boolean snowfall;
     private boolean customOceanCaves;
@@ -26,16 +25,11 @@ public class ConfigLoader implements CommandExecutor {
     }
 
     private void init() {
-        mendingChanges = config.getBoolean("enable-mending-changes");
         blizzardHarmful = config.getBoolean("enable-blizzard-harmful");
         snowfall = config.getBoolean("enable-snowfall");
         customOceanCaves = config.getBoolean("enable-ocean-caves");
         customSmithing = config.getBoolean("enable-custom-smithing");
         customAgriculture = config.getBoolean("enable-custom-agriculture");
-    }
-
-    public boolean isMendingChanges() {
-        return mendingChanges;
     }
 
     public boolean isBlizzardHarmful() {
