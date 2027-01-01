@@ -2,6 +2,7 @@ package me.rexe0.bettersurvival.mobs;
 
 import me.rexe0.bettersurvival.BetterSurvival;
 import me.rexe0.bettersurvival.util.EntityDataUtil;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
@@ -11,14 +12,19 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.VillagerAcquireTradeEvent;
 import org.bukkit.event.entity.VillagerCareerChangeEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.MenuType;
+import org.bukkit.inventory.MerchantInventory;
 import org.bukkit.inventory.MerchantRecipe;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.view.MerchantView;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import java.util.stream.Collectors;
 
 public class LibrarianChanges implements Listener {
     @EventHandler
@@ -26,7 +32,24 @@ public class LibrarianChanges implements Listener {
         if (e.getProfession() != Villager.Profession.LIBRARIAN) return;
         EntityDataUtil.setStringValue(e.getEntity(), "libSubProfession", SubProfession.values()[(int) (Math.random() * SubProfession.values().length)].name());
     }
+    @EventHandler(ignoreCancelled = true)
+    public void onOpenTrades(InventoryOpenEvent e) {
+        if (!(e.getInventory() instanceof MerchantInventory inventory)) return;
+        if (!(inventory.getMerchant() instanceof Villager villager)) return;
+        if (villager.getProfession() != Villager.Profession.LIBRARIAN) return;
 
+        String id = EntityDataUtil.getStringValue(villager, "libSubProfession");
+        if (id.isEmpty()) return;
+
+        SubProfession subProfession;
+        try {
+            subProfession = SubProfession.valueOf(id);
+        } catch (IllegalArgumentException ex) {
+            return;
+        }
+
+        e.titleOverride(Component.text(" (" + subProfession.getDisplayName() + ")"));
+    }
     @EventHandler
     public void onAcquireTrade(VillagerAcquireTradeEvent e) {
         if (!(e.getEntity() instanceof Villager villager)) return;
@@ -143,6 +166,16 @@ public class LibrarianChanges implements Listener {
                 case 2 -> journeyman;
                 case 3 -> expert;
                 case 4 -> master;
+            };
+        }
+        public String getDisplayName() {
+            return switch (this) {
+                case ANY -> "Durability";
+                case WATER_HEAD -> "Aquatic Helmet";
+                case WATER_BOOTS -> "Aquatic Boots";
+                default -> Arrays.stream(name().split("_"))
+                        .map(word -> word.charAt(0) + word.substring(1).toLowerCase(Locale.ROOT))
+                        .collect(Collectors.joining(" "));
             };
         }
     }
