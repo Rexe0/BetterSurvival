@@ -75,6 +75,9 @@ public class WitherChanges implements Listener {
             item.setHealth(Integer.MAX_VALUE);
             item.setOwner(p.getUniqueId());
             item.addScoreboardTag("noItemMerge");
+
+            Bukkit.getScoreboardManager().getMainScoreboard().getTeam(ChatColor.GOLD.name()).addEntry(item.getUniqueId()+"");
+            item.setGlowing(true);
         }
     }
     @EventHandler
