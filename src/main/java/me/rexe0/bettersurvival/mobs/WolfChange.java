@@ -39,7 +39,7 @@ public class WolfChange implements Listener {
         if (!wolf.isTamed() || !wolf.isAdult()) return;
         Player player = e.getPlayer();
 
-        if (!wolf.getOwner().equals(player)) return;
+        if (!player.equals(wolf.getOwner())) return;
         ItemStack food = player.getEquipment().getItemInMainHand();
 
         if (!wolf.isBreedItem(food)) return;
@@ -47,6 +47,11 @@ public class WolfChange implements Listener {
         ItemType type = ItemDataUtil.getItemType(item);
 
         if (type == null && item.getType().getMaxDurability() > 0) return;
+
+        String currentTrainedItem = EntityDataUtil.getStringValue(wolf, "wolfTrainedItem");
+        if ((currentTrainedItem.isEmpty() || currentTrainedItem.equals("AIR")) && item.getType() == Material.AIR)
+            return;
+
 
         // Consume food even if they didn't heal the dog
         if (wolf.getHealth() >= wolf.getAttribute(Attribute.MAX_HEALTH).getValue())
@@ -68,7 +73,8 @@ public class WolfChange implements Listener {
                 for (Wolf wolf : world.getEntitiesByClass(Wolf.class)) {
                     net.minecraft.world.entity.animal.wolf.Wolf nmsWolf = ((CraftWolf)wolf).getHandle();
                     if (nmsWolf.getGoalSelector().getAvailableGoals().size() == 12)
-                        nmsWolf.getGoalSelector().addGoal(6, new FollowItemScent(nmsWolf, 1.0, 10, 2.0f));
+                        nmsWolf.getGoalSelector().addGoal(6, new FollowItemScent(nmsWolf, 1.0, 10, 2.0f, false));
+                    nmsWolf.getGoalSelector().addGoal(6, new FollowItemScent(nmsWolf, 1.0, 10, 2.0f, true));
                 }
             }
         }, 20, 100);
@@ -89,22 +95,29 @@ public class WolfChange implements Listener {
         private final float stopDistance;
         private final float range;
         private float oldWaterCost;
+        private final boolean stationary;
 
-        public FollowItemScent(TamableAnimal tamable, double speedModifier, float range, float stopDistance) {
+        public FollowItemScent(TamableAnimal tamable, double speedModifier, float range, float stopDistance, boolean stationary) {
             this.tamable = tamable;
             this.speedModifier = speedModifier;
             this.navigation = tamable.getNavigation();
             this.range = range;
             this.stopDistance = stopDistance;
-            this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+            this.stationary = stationary;
+            this.setFlags(stationary ? EnumSet.of(Flag.LOOK) : EnumSet.of(Flag.MOVE, Flag.LOOK));
             if (!(tamable.getNavigation() instanceof GroundPathNavigation) && !(tamable.getNavigation() instanceof FlyingPathNavigation)) {
                 throw new IllegalArgumentException("Unsupported mob type for FollowOwnerGoal");
             }
         }
-
+        private boolean isWrongState() {
+            return tamable.isPassenger() || (tamable.isOrderedToSit() || tamable.mayBeLeashed()) != stationary;
+        }
         public TargetingConditions getTargetingConditions(LivingEntity owner) {
             return TargetingConditions.forNonCombat().range(this.range)
-                    .selector((entity, serverLevel) -> entity instanceof net.minecraft.world.entity.player.Player player && !player.equals(owner) && hasItem(player, EntityDataUtil.getStringValue(tamable.getBukkitEntity(), "wolfTrainedItem")));
+                    .selector((entity, serverLevel) -> entity instanceof net.minecraft.world.entity.player.Player player
+                            && !player.equals(owner)
+                            && player.distanceToSqr(tamable) <= range * range
+                            && hasItem(player, EntityDataUtil.getStringValue(tamable.getBukkitEntity(), "wolfTrainedItem")));
         }
 
         private boolean hasItem(net.minecraft.world.entity.player.Player player, String id) {
@@ -115,29 +128,24 @@ public class WolfChange implements Listener {
                 type = ItemType.valueOf(id);
             } catch (IllegalArgumentException ignored) {}
 
-            ItemStack item;
             for (net.minecraft.world.item.ItemStack nmsStack : player.getInventory().getContents()) {
-                item = CraftItemStack.asBukkitCopy(nmsStack);
-                if ((type == null && item.getType().name().equals(id)) || (type != null && ItemDataUtil.isItem(item, type.name())))
-                    return true;
-                if (item.getType() == Material.SHULKER_BOX) {
-                    for (ItemStack shulkerItem : ((ShulkerBox)((BlockStateMeta)item.getItemMeta()).getBlockState()).getInventory().getContents()) {
-                        if (shulkerItem == null) continue;
-                        if ((type == null && shulkerItem.getType().name().equals(id)) || (type != null && ItemDataUtil.isItem(shulkerItem, type.name())))
-                            return true;
-                    }
-                }
-                if (item.getType() == Material.BUNDLE) {
-                    BundleMeta meta = ((BundleMeta)item.getItemMeta());
-                    if (!meta.hasItems()) continue;
-                    for (ItemStack bundleItem : meta.getItems()) {
-                        if (bundleItem == null) continue;
-                        if ((type == null && bundleItem.getType().name().equals(id)) || (type != null && ItemDataUtil.isItem(bundleItem, type.name())))
-                            return true;
-                    }
-                }
+                if (matches(CraftItemStack.asBukkitCopy(nmsStack), type, id)) return true;
             }
+            return false;
+        }
+        private boolean matches(ItemStack item, ItemType type, String id) {
+            if (item == null || item.getType().isAir()) return false;
+            if (type == null ? item.getType().name().equals(id) : ItemDataUtil.isItem(item, type.name())) return true;
 
+            if (Tag.SHULKER_BOXES.isTagged(item.getType()) && item.getItemMeta() instanceof BlockStateMeta meta
+                    && meta.getBlockState() instanceof ShulkerBox box) {
+                for (ItemStack content : box.getInventory().getContents())
+                    if (matches(content, type, id)) return true;
+            }
+            if (item.getItemMeta() instanceof BundleMeta bundle) {
+                for (ItemStack content : bundle.getItems())
+                    if (matches(content, type, id)) return true;
+            }
             return false;
         }
         private String getItemID() {
@@ -146,8 +154,9 @@ public class WolfChange implements Listener {
 
         public boolean canUse() {
             LivingEntity var0 = this.tamable.getOwner();
-            if (var0 == null) return false;
-            if (tamable.isOrderedToSit() || tamable.isPassenger() || tamable.mayBeLeashed()) return false;
+            if (var0 == null || var0.level() != tamable.level()
+                    || var0.distanceToSqr(tamable) > range * range) return false;
+            if (isWrongState()) return false;
 
             if (!(tamable.level() instanceof ServerLevel serverLevel)) return false;
             net.minecraft.world.entity.player.Player player = serverLevel.getNearestPlayer(getTargetingConditions(var0), this.tamable);
@@ -162,10 +171,10 @@ public class WolfChange implements Listener {
         }
 
         public boolean canContinueToUse() {
-            if (tamable.isOrderedToSit() || tamable.isPassenger() || tamable.mayBeLeashed()) return false;
+            if (isWrongState()) return false;
 
             if (target == null || tamable.level().getServer() == null || tamable.level().getCraftServer().getPlayer(target.getUUID()) == null
-                    || !target.isAlive() || target.distanceToSqr(tamable) > (this.range * this.range)
+                    || !target.isAlive() || target.level() != tamable.level() || target.distanceToSqr(tamable) > (this.range * this.range)
                     || (owner != null && owner.distanceToSqr(tamable) > (this.range * this.range))) {
                 this.target = null;
                 return false;
@@ -191,11 +200,13 @@ public class WolfChange implements Listener {
             this.tamable.getLookControl().setLookAt(this.target, 10.0F, (float)this.tamable.getMaxHeadXRot());
 
             if (--this.timeToRecalcPath <= 0) {
-                if (this.tamable.distanceToSqr(this.target) <= this.stopDistance*this.stopDistance)
+                this.timeToRecalcPath = this.adjustedTickDelay(10);
+
+                if (stationary || this.tamable.distanceToSqr(this.target) <= this.stopDistance * this.stopDistance)
                     playEffect();
 
-                this.timeToRecalcPath = this.adjustedTickDelay(10);
-                this.navigation.moveTo(this.target, this.speedModifier);
+                if (!stationary)
+                    this.navigation.moveTo(this.target, this.speedModifier);
             }
         }
         private void playEffect() {
