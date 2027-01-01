@@ -111,7 +111,6 @@ public final class BetterSurvival extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new WorldGeneration(), this);
         getServer().getPluginManager().registerEvents(new AnvilRepair(), this);
         getServer().getPluginManager().registerEvents(new ElderGuardianDrops(), this);
-        getServer().getPluginManager().registerEvents(new MendingChange(), this);
         getServer().getPluginManager().registerEvents(new GrowthModifier(), this);
         getServer().getPluginManager().registerEvents(new HarvestModifier(), this);
         getServer().getPluginManager().registerEvents(new AnimalBreeding(), this);
