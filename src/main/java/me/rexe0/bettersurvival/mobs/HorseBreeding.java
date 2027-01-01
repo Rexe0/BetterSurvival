@@ -1,6 +1,5 @@
 package me.rexe0.bettersurvival.mobs;
 
-import me.rexe0.bettersurvival.util.EntityDataUtil;
 import me.rexe0.bettersurvival.util.RandomUtil;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Horse;
@@ -10,8 +9,7 @@ import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityBreedEvent;
 
 public class HorseBreeding implements Listener {
-    // Chance for a gene to mutate and change. 0.1 is 10%. 1.0 is 100%
-    private final double MUTATION_CHANCE = 0.25;
+    private final double MAX_VARIATION = 0.1;
 
     private final double HEALTH_MIN = 20;
     private final double HEALTH_MAX = 40;
@@ -22,71 +20,56 @@ public class HorseBreeding implements Listener {
     private final double JUMP_MIN = 0.4;
     private final double JUMP_MAX = 1.2;
 
-    private void setHealth(Horse horse, double firstAllele, double secondAllele) {
-        firstAllele = mutateGene(firstAllele, HEALTH_MIN, HEALTH_MAX);
-        secondAllele = mutateGene(secondAllele, HEALTH_MIN, HEALTH_MAX);
+    private final double STAT_BUDGET = 2.25;
 
-        EntityDataUtil.setDoubleValue(horse, "horseHealth0", firstAllele);
-        EntityDataUtil.setDoubleValue(horse, "horseHealth1", secondAllele);
-        horse.getAttribute(Attribute.MAX_HEALTH).setBaseValue((firstAllele+secondAllele)/2);
-        horse.setHealth((firstAllele+secondAllele)/2);
-    }
-    private void setSpeed(Horse horse, double firstAllele, double secondAllele) {
-        firstAllele = mutateGene(firstAllele, SPEED_MIN, SPEED_MAX);
-        secondAllele = mutateGene(secondAllele, SPEED_MIN, SPEED_MAX);
+    private record Stat(Attribute attribute, double min, double max) {}
 
-
-        EntityDataUtil.setDoubleValue(horse, "horseSpeed0", firstAllele);
-        EntityDataUtil.setDoubleValue(horse, "horseSpeed1", secondAllele);
-        horse.getAttribute(Attribute.MOVEMENT_SPEED).setBaseValue((firstAllele+secondAllele)/2);
-    }
-    private void setJumpHeight(Horse horse, double firstAllele, double secondAllele) {
-        firstAllele = mutateGene(firstAllele, JUMP_MIN, JUMP_MAX);
-        secondAllele = mutateGene(secondAllele, JUMP_MIN, JUMP_MAX);
-
-
-        EntityDataUtil.setDoubleValue(horse, "horseJump0", firstAllele);
-        EntityDataUtil.setDoubleValue(horse, "horseJump1", secondAllele);
-        horse.getAttribute(Attribute.JUMP_STRENGTH).setBaseValue((firstAllele+secondAllele)/2);
-    }
-
-    private double mutateGene(double allele, double min, double max) {
-        if (RandomUtil.getRandom().nextDouble() >= MUTATION_CHANCE) return allele;
-        double change = (RandomUtil.getRandom().nextBoolean() ? -0.1 : 0.1)*(max-min);
-        allele += change;
-
-        if (allele > max) allele = max;
-        else if (allele < min) allele = min;
-
-        return allele;
-    }
-
-    private double pickRandomAllele(Horse horse, String key) {
-        return EntityDataUtil.getDoubleValue(horse, key+RandomUtil.getRandom().nextInt(0, 2));
-    }
-
+    private final Stat[] STATS = {
+            new Stat(Attribute.MAX_HEALTH, HEALTH_MIN, HEALTH_MAX),
+            new Stat(Attribute.MOVEMENT_SPEED, SPEED_MIN, SPEED_MAX),
+            new Stat(Attribute.JUMP_STRENGTH, JUMP_MIN, JUMP_MAX)
+    };
 
     @EventHandler
     public void onSpawn(CreatureSpawnEvent e) {
         if (e.getSpawnReason() == CreatureSpawnEvent.SpawnReason.BREEDING) return;
         if (!(e.getEntity() instanceof Horse horse)) return;
-        // Spawn normal horses with random alleles. A regular spawning horse can never have a max stat on either of its alleles to encourage horse breeding.
-        setHealth(horse, RandomUtil.getRandom().nextDouble(HEALTH_MIN, HEALTH_MAX*0.75),
-                RandomUtil.getRandom().nextDouble(HEALTH_MIN, HEALTH_MAX*0.75));
-        setSpeed(horse, RandomUtil.getRandom().nextDouble(SPEED_MIN, SPEED_MAX*0.75),
-                RandomUtil.getRandom().nextDouble(SPEED_MIN, SPEED_MAX*0.75));
-        setJumpHeight(horse, RandomUtil.getRandom().nextDouble(JUMP_MIN, JUMP_MAX*0.75),
-                RandomUtil.getRandom().nextDouble(JUMP_MIN, JUMP_MAX*0.75));
+
+        for (Stat stat : STATS) {
+            double value = RandomUtil.getRandom().nextDouble(stat.min(), stat.max() * 0.75);
+            horse.getAttribute(stat.attribute()).setBaseValue(value);
+        }
+        horse.setHealth(horse.getAttribute(Attribute.MAX_HEALTH).getValue());
     }
+
     @EventHandler
     public void onBreed(EntityBreedEvent e) {
         if (!(e.getFather() instanceof Horse father && e.getMother() instanceof Horse mother)) return;
-        Horse horse = (Horse) e.getEntity();
+        if (!(e.getEntity() instanceof Horse foal)) return;
 
-        // The foul always inherits one allele from the father and one from the mother. However, which one from each is random.
-        // Additionally, when when inheriting the parent's genes, there is a chance for either of the alleles to mutate
-        setHealth(horse, pickRandomAllele(father, "horseHealth"), pickRandomAllele(mother, "horseHealth"));
-        setSpeed(horse, pickRandomAllele(father, "horseSpeed"), pickRandomAllele(mother, "horseSpeed"));
-        setJumpHeight(horse, pickRandomAllele(father, "horseJump"), pickRandomAllele(mother, "horseJump"));
+        double[] scores = new double[STATS.length];
+        double total = 0;
+        int weakest = 0;
+
+        for (int i = 0; i < STATS.length; i++) {
+            Stat stat = STATS[i];
+            double average = (father.getAttribute(stat.attribute()).getBaseValue()
+                    + mother.getAttribute(stat.attribute()).getBaseValue()) / 2;
+            double variation = RandomUtil.getRandom().nextDouble(-MAX_VARIATION, MAX_VARIATION);
+            double score = (average - stat.min()) / (stat.max() - stat.min()) + variation;
+
+            scores[i] = Math.max(0, Math.min(1, score));
+            total += scores[i];
+            if (scores[i] < scores[weakest]) weakest = i;
+        }
+
+        if (total > STAT_BUDGET) scores[weakest] -= total - STAT_BUDGET;
+
+        for (int i = 0; i < STATS.length; i++) {
+            Stat stat = STATS[i];
+            double value = stat.min() + scores[i] * (stat.max() - stat.min());
+            foal.getAttribute(stat.attribute()).setBaseValue(value);
+        }
+        foal.setHealth(foal.getAttribute(Attribute.MAX_HEALTH).getValue());
     }
 }

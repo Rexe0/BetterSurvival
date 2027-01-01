@@ -195,8 +195,8 @@ This is a plugin that contains several features that I think would improve the c
 
 **Horses:**
 - Maximum horse stats increased, especially speed (Up to 21.5 blocks/s)
-- Horse breeding and stats now work on a completely new system. Every naturally spawned horse has two randomly chosen alleles for each gene (health, speed and jumpheight). Its actual speed/health/jump height is the average value between its two alleles.
-- When two horses breed, the foul inherits two of the four alleles from its parents with a slight chance of positive or negative mutation.
+- Horse breeding and stats now work differently to vanilla, where the foul simply inherits the average +- a bit of each of the three stats
+- Horses have a total stat 'budget', only being able to max two stats at once, at the cost of the other
 - Added Saddle 'n' Horseshoe which halves the fall damage a horse takes when worn. Can be crafted by combining a saddle and 2 iron blocks at a smithing table.
 
 **Wolves:**
