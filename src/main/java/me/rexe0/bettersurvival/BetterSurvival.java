@@ -15,7 +15,7 @@ import me.rexe0.bettersurvival.farming.alcohol.customers.CustomerListener;
 import me.rexe0.bettersurvival.fishing.*;
 import me.rexe0.bettersurvival.fletchingtable.FletchingTableGUI;
 import me.rexe0.bettersurvival.gear.AnvilRepair;
-import me.rexe0.bettersurvival.gear.MendingChange;
+import me.rexe0.bettersurvival.gear.PathChanges;
 import me.rexe0.bettersurvival.golf.GolfBallEntity;
 import me.rexe0.bettersurvival.golf.GolfClubLogic;
 import me.rexe0.bettersurvival.item.ItemListener;
@@ -153,6 +153,7 @@ public final class BetterSurvival extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new AnvilChanges(), this);
         getServer().getPluginManager().registerEvents(new HappyGhastChanges(), this);
         getServer().getPluginManager().registerEvents(new DiamondListener(), this);
+        getServer().getPluginManager().registerEvents(new PathChanges(), this);
         getServer().getPluginManager().registerEvents(BasketballListener.getInstance(), this);
 
         CustomBlockData.registerListener(this);
@@ -194,6 +195,7 @@ public final class BetterSurvival extends JavaPlugin {
             GolfTee.run();
             GolfClubLogic.getInstance().run();
             WitherChanges.getInstance().run();
+            PathChanges.run();
 
             for (GolfBallEntity golfBall : GolfBallEntity.getGolfBalls().toArray(new GolfBallEntity[0]))
                 golfBall.run();
