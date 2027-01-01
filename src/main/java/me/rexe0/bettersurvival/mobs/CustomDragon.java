@@ -71,7 +71,7 @@ public class CustomDragon extends EnderDragon {
     private static final int BEAM_CHARGE = 70;
     private static final int BEAM_DELAY = 20;
     private static final int PERCH_DELAY = 600;
-    private static final int ENDERMEN_INTERVAL = 1200;
+    private static final int ENDERMEN_INTERVAL = 2400;
     private static final Set<Block> FIRES = new HashSet<>();
 
     private Attack attack = Attack.NONE;
