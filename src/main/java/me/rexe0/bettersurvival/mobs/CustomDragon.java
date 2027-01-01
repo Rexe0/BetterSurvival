@@ -5,6 +5,10 @@ import me.rexe0.bettersurvival.util.EntityDataUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -29,6 +33,7 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
 import org.bukkit.craftbukkit.block.CraftBlock;
 import org.bukkit.craftbukkit.entity.CraftEntity;
+import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Enderman;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -142,10 +147,15 @@ public class CustomDragon extends EnderDragon {
             int i = amount;
             for (Enderman enderman : player.getWorld().getEntitiesByClass(Enderman.class)) {
                 if (enderman.getLocation().distanceSquared(player.getLocation()) > 40000) continue;
-                if (enderman.hasPotionEffect(PotionEffectType.GLOWING)) continue;
-                enderman.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, duration, 0, true));
+                if (enderman.getScoreboardTags().contains("enderAggro")) continue;
                 enderman.setTarget(player);
+                enderman.addScoreboardTag("enderAggro");
 
+                List<SynchedEntityData.DataValue<?>> eData = new ArrayList<>();
+                eData.add(SynchedEntityData.DataValue.create(new EntityDataAccessor<>(0, EntityDataSerializers.BYTE), (byte)0x40));
+                ClientboundSetEntityDataPacket packet = new ClientboundSetEntityDataPacket(enderman.getEntityId(), eData);
+
+                ((CraftPlayer) player).getHandle().connection.send(packet);
                 i--;
                 if (i <= 0) break;
             }
@@ -418,10 +428,9 @@ public class CustomDragon extends EnderDragon {
 
         for (Beam beam : beams) {
             if (age < BEAM_CHARGE) {
+                if (age == 0)
+                    play(level, beam.anchor, SoundEvents.BEACON_ACTIVATE, 2, 0.9f);
                 beam.anchor = beam.player.position();
-                if (age % 10 == 0) {
-                    play(level, beam.anchor, SoundEvents.BEACON_AMBIENT, 2, 0.8F + 1.2F * age / BEAM_CHARGE);
-                }
             } else if (age == BEAM_CHARGE) {
                 play(level, beam.anchor, SoundEvents.BEACON_DEACTIVATE, 4, 1.6F);
             }

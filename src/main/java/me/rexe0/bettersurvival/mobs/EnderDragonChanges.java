@@ -5,13 +5,11 @@ import me.rexe0.bettersurvival.item.ItemType;
 import me.rexe0.bettersurvival.util.EntityDataUtil;
 import me.rexe0.bettersurvival.util.ItemDataUtil;
 import me.rexe0.bettersurvival.util.RandomUtil;
-import org.bukkit.Location;
-import org.bukkit.NamespacedKey;
-import org.bukkit.Sound;
-import org.bukkit.World;
+import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.EnderDragon;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -41,7 +39,11 @@ public class EnderDragonChanges implements Listener {
         ItemStack item = ItemType.DRAGON_SCALE.getItem().getItem();
 
         item.setAmount(hasBeenKilled ? RandomUtil.getRandom().nextInt(2, 4) : 2);
-        e.getEntity().getWorld().dropItemNaturally(e.getEntity().getLocation(), item);
+        Item itemEntity = e.getEntity().getWorld().dropItemNaturally(e.getEntity().getLocation(), item);
+        itemEntity.setHealth(100000);
+        itemEntity.setUnlimitedLifetime(true);
+        Bukkit.getScoreboardManager().getMainScoreboard().getTeam(ChatColor.LIGHT_PURPLE.name()).addEntry(itemEntity.getUniqueId()+"");
+        itemEntity.setGlowing(true);
     }
 
     private static final NamespacedKey WEATHER_BEACON_KEY = new NamespacedKey(BetterSurvival.getInstance(), ItemType.WEATHER_BEACON.name());
