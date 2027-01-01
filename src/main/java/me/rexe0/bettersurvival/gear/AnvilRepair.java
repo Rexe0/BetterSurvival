@@ -60,7 +60,6 @@ public class AnvilRepair implements Listener {
         meta = (Damageable) result.getItemMeta();
         meta.setDamage((int) Math.max(0, meta.getDamage() - Math.min(needed, repairItem.getAmount()) * tool
                 .getType().getMaxDurability() * value));
-        ((Repairable) meta).setRepairCost((((Repairable) meta).getRepairCost() + 1) * 2 - 1);
         result.setItemMeta(meta);
         e.setResult(result);
     }
@@ -91,7 +90,7 @@ public class AnvilRepair implements Listener {
         double value = repairValue.get(material);
 
         int needed = (int) Math.min(1/value, meta.getDamage() / (tool.getType().getMaxDurability() * value) + 1);
-        int cost = ((Repairable)tool.getItemMeta()).getRepairCost()+Math.min(needed, repairItem.getAmount());
+        int cost = Math.min(15, ((Repairable)tool.getItemMeta()).getRepairCost()+Math.min(needed, repairItem.getAmount()));
 
         if (cost > player.getLevel()) {
             player.sendMessage(ChatColor.RED+"You need at least "+cost+" Levels to repair this item.");
@@ -164,7 +163,7 @@ public class AnvilRepair implements Listener {
         e.setCancelled(true);
 
         int needed = Math.min(4, meta.getDamage() / (tool.getType().getMaxDurability() / 4) + 1);
-        int cost = ((Repairable)tool.getItemMeta()).getRepairCost()+Math.min(needed, repairItem.getAmount());
+        int cost = Math.min(15, ((Repairable)tool.getItemMeta()).getRepairCost()+Math.min(needed, repairItem.getAmount()));
 
         if (cost > player.getLevel()) {
             player.sendMessage(ChatColor.RED+"You need at least "+cost+" Levels to repair this item.");

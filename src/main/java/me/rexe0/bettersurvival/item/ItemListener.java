@@ -205,7 +205,7 @@ public class ItemListener implements Listener {
 
         e.setCancelled(true);
 
-        int cost = (item.getItemMeta() instanceof Repairable repairable) ? repairable.getRepairCost()+1 : 1;
+        int cost = Math.min(15, (item.getItemMeta() instanceof Repairable repairable) ? repairable.getRepairCost()+1 : 1);
 
         if (cost > player.getLevel()) {
             player.sendMessage(ChatColor.RED+"You need at least "+cost+" Levels to rename this item.");
