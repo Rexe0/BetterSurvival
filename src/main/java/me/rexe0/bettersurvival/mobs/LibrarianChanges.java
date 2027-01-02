@@ -48,7 +48,7 @@ public class LibrarianChanges implements Listener {
             return;
         }
 
-        e.titleOverride(Component.text(" (" + subProfession.getDisplayName() + ")"));
+        e.titleOverride(Component.text(subProfession.getDisplayName()));
     }
     @EventHandler
     public void onAcquireTrade(VillagerAcquireTradeEvent e) {
