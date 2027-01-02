@@ -10,6 +10,6 @@ public class HappyGhastChanges implements Listener {
     @EventHandler
     public void onSpawn(CreatureSpawnEvent e) {
         if (!(e.getEntity() instanceof HappyGhast ghast)) return;
-        ghast.getAttribute(Attribute.FLYING_SPEED).setBaseValue(0.1);
+        ghast.getAttribute(Attribute.FLYING_SPEED).setBaseValue(0.0875);
     }
 }
