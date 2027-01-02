@@ -161,7 +161,7 @@ public class FletchingTableGUI implements Listener {
         else ingredient.setAmount(amount);
 
         Player player = ((Player)e.getWhoClicked());
-        player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 1, 1);
+        player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_WORK_FLETCHER, 1, 1);
     }
 
     private List<Integer> getLeftSide() {
